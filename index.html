@@ -1,0 +1,3464 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>3D SMART FARM – Interactive Smart Agriculture</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f1f5f2;
+      --surface: #ffffff;
+      --surface-soft: #f7faf8;
+      --border: #dce6df;
+      --ink: #14221a;
+      --muted: #566b5e;
+      --brand: #15803d;
+      --brand-dark: #166534;
+      --brand-soft: #dcfce7;
+      --brand-ink: #ffffff;
+      --accent: #0284c7;
+      --accent-soft: #e0f2fe;
+      --warn: #d97706;
+      --warn-soft: #fef3c7;
+      --danger: #dc2626;
+      --danger-soft: #fee2e2;
+      --radius: 12px;
+      --radius-sm: 8px;
+      --shadow: 0 2px 8px rgba(16, 40, 24, 0.08), 0 1px 2px rgba(16, 40, 24, 0.05);
+      --shadow-lg: 0 12px 32px rgba(16, 40, 24, 0.16);
+      --font: "Noto Sans Thai", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --header-h: 60px;
+      --status-h: 38px;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      font-family: var(--font);
+      color: var(--ink);
+      background: var(--bg);
+      line-height: 1.5;
+      font-size: 14px;
+      overflow: hidden;
+    }
+
+    /* App Shell */
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      width: 100vw;
+    }
+
+    /* Top Header */
+    .topbar {
+      height: var(--header-h);
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 16px;
+      gap: 12px;
+      z-index: 30;
+      flex-shrink: 0;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      white-space: nowrap;
+    }
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #16a34a, #15803d);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 16px;
+      box-shadow: 0 2px 6px rgba(21, 128, 61, 0.3);
+    }
+    .brand-title {
+      font-weight: 700;
+      font-size: 16px;
+      letter-spacing: -0.01em;
+      color: var(--ink);
+    }
+    .brand-sub {
+      font-size: 11px;
+      color: var(--muted);
+      display: block;
+      margin-top: -2px;
+    }
+
+    .nav-tabs {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .nav-tabs::-webkit-scrollbar { display: none; }
+    .nav-btn {
+      font: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .nav-btn:hover {
+      background: var(--surface-soft);
+      color: var(--ink);
+    }
+    .nav-btn.active {
+      background: var(--brand-soft);
+      color: var(--brand-dark);
+      border-color: #bbf7d0;
+      font-weight: 600;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .sim-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: #0369a1;
+      font-size: 11px;
+      font-weight: 600;
+      border: 1px solid #bae6fd;
+      white-space: nowrap;
+    }
+    .sim-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #0284c7;
+      animation: pulse 1.8s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.85); }
+    }
+
+    /* Buttons & Inputs */
+    .btn {
+      font: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      padding: 7px 13px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+    .btn:hover { background: var(--surface-soft); border-color: #c5d4ca; }
+    .btn:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+    .btn-primary {
+      background: var(--brand);
+      color: var(--brand-ink);
+      border-color: var(--brand);
+    }
+    .btn-primary:hover { background: var(--brand-dark); border-color: var(--brand-dark); }
+    .btn-danger {
+      background: var(--danger);
+      color: #fff;
+      border-color: var(--danger);
+    }
+    .btn-danger:hover { background: #b91c1c; }
+    .btn-sm { padding: 5px 10px; font-size: 12px; }
+    .btn-icon { padding: 7px; width: 34px; height: 34px; }
+
+    input[type="text"], input[type="number"], input[type="date"], input[type="time"], input[type="password"], select, textarea {
+      font: inherit;
+      font-size: 13px;
+      padding: 7px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      width: 100%;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--brand);
+      box-shadow: 0 0 0 3px rgba(21, 128, 61, 0.12);
+    }
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    /* Main Workspace Area */
+    .workspace {
+      flex: 1;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+    }
+
+    /* Views */
+    .view-section {
+      display: none;
+      width: 100%;
+      height: 100%;
+      overflow-y: auto;
+    }
+    .view-section.active { display: block; }
+    #view-3d.active { display: flex; overflow: hidden; }
+
+    /* 3D Main Layout: Left Sidebar | 3D Stage | Right Sidebar */
+    .side-panel {
+      width: 295px;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      z-index: 15;
+      flex-shrink: 0;
+      transition: margin 0.2s ease, transform 0.2s ease;
+    }
+    .side-panel.right {
+      border-right: none;
+      border-left: 1px solid var(--border);
+      width: 285px;
+    }
+    .side-panel.collapsed {
+      display: none;
+    }
+    .panel-header {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--surface-soft);
+    }
+    .panel-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .panel-body {
+      padding: 12px;
+      overflow-y: auto;
+      flex: 1;
+    }
+
+    /* Sensor Cards in Left Panel */
+    .sensor-grid-mini {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .sensor-card {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 10px;
+      transition: border-color 0.15s;
+    }
+    .sensor-card.warn { border-color: #f59e0b; background: #fffbeb; }
+    .sensor-card.danger { border-color: #ef4444; background: #fef2f2; }
+    .sensor-label {
+      font-size: 11px;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 4px;
+    }
+    .sensor-val {
+      font-size: 17px;
+      font-weight: 700;
+      margin-top: 2px;
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+    }
+    .sensor-unit {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--muted);
+      margin-left: 2px;
+    }
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 10px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+    .pill-ok { background: var(--brand-soft); color: var(--brand-dark); }
+    .pill-warn { background: var(--warn-soft); color: #92400e; }
+    .pill-danger { background: var(--danger-soft); color: #991b1b; }
+    .pill-off { background: #e5e7eb; color: #4b5563; }
+
+    /* Device Control Row */
+    .device-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 11px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface);
+      margin-bottom: 8px;
+      gap: 8px;
+    }
+    .device-item.on {
+      border-color: #86efac;
+      background: #f0fdf4;
+    }
+    .device-info { min-width: 0; }
+    .device-name { font-size: 13px; font-weight: 600; color: var(--ink); }
+    .device-sub { font-size: 11px; color: var(--muted); }
+
+    /* Toggle Switch */
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 42px;
+      height: 24px;
+      flex-shrink: 0;
+    }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      inset: 0;
+      background: #cbd5e1;
+      transition: 0.2s;
+      border-radius: 24px;
+    }
+    .slider:before {
+      position: absolute;
+      content: "";
+      height: 18px;
+      width: 18px;
+      left: 3px;
+      bottom: 3px;
+      background: #fff;
+      transition: 0.2s;
+      border-radius: 50%;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+    }
+    .switch input:checked + .slider { background: var(--brand); }
+    .switch input:checked + .slider:before { transform: translateX(18px); }
+
+    /* 3D Viewport */
+    .stage-wrap {
+      flex: 1;
+      position: relative;
+      background: linear-gradient(180deg, #bae6fd 0%, #e0f2fe 55%, #dcfce7 100%);
+      overflow: hidden;
+      min-width: 0;
+    }
+    #three-container {
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: grab;
+    }
+    #three-container:active { cursor: grabbing; }
+
+    /* Floating 3D Controls */
+    .stage-toolbar {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      right: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      pointer-events: none;
+      z-index: 10;
+      flex-wrap: wrap;
+    }
+    .stage-toolbar-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      pointer-events: auto;
+      flex-wrap: wrap;
+    }
+    .search-box {
+      position: relative;
+      width: 220px;
+    }
+    .search-box input {
+      padding-left: 30px;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(6px);
+      box-shadow: var(--shadow);
+    }
+    .search-icon {
+      position: absolute;
+      left: 9px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--muted);
+      font-size: 13px;
+      pointer-events: none;
+    }
+    .search-results {
+      position: absolute;
+      top: calc(100% + 4px);
+      left: 0;
+      right: 0;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      box-shadow: var(--shadow-lg);
+      max-height: 240px;
+      overflow-y: auto;
+      display: none;
+      z-index: 25;
+    }
+    .search-results.open { display: block; }
+    .search-item {
+      padding: 8px 10px;
+      cursor: pointer;
+      border-bottom: 1px solid var(--border);
+      font-size: 12px;
+    }
+    .search-item:last-child { border-bottom: none; }
+    .search-item:hover { background: var(--brand-soft); }
+
+    .float-btn {
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(6px);
+      box-shadow: var(--shadow);
+    }
+
+    /* Layer Dropdown */
+    .layer-menu {
+      position: relative;
+    }
+    .layer-dropdown {
+      position: absolute;
+      top: calc(100% + 6px);
+      right: 0;
+      width: 230px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-lg);
+      padding: 10px;
+      display: none;
+      z-index: 25;
+    }
+    .layer-dropdown.open { display: block; }
+    .layer-check {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 4px;
+      font-size: 12px;
+      cursor: pointer;
+      color: var(--ink);
+      font-weight: 500;
+      margin: 0;
+    }
+    .layer-check input { width: auto; }
+
+    /* 3D Projected Labels */
+    #labels-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 5;
+    }
+    .zone-label {
+      position: absolute;
+      transform: translate(-50%, -100%);
+      background: rgba(20, 34, 26, 0.84);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 6px;
+      white-space: nowrap;
+      border: 1px solid rgba(255,255,255,0.22);
+      pointer-events: auto;
+      cursor: pointer;
+      transition: background 0.15s, transform 0.15s;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+    }
+    .zone-label:hover {
+      background: var(--brand);
+      transform: translate(-50%, -108%) scale(1.04);
+      z-index: 9;
+    }
+    .zone-label.hidden { display: none; }
+
+    /* 3D Hint Chip */
+    .stage-hint {
+      position: absolute;
+      bottom: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(20, 34, 26, 0.78);
+      color: #fff;
+      font-size: 11px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      pointer-events: none;
+      z-index: 8;
+      white-space: nowrap;
+    }
+
+    /* 3D Object Detail Popup */
+    .zone-popup {
+      position: absolute;
+      right: 16px;
+      bottom: 16px;
+      width: 340px;
+      max-width: calc(100% - 32px);
+      max-height: calc(100% - 76px);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-lg);
+      z-index: 20;
+      display: none;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .zone-popup.open { display: flex; }
+    .popup-header {
+      padding: 12px 14px;
+      background: linear-gradient(135deg, #166534, #15803d);
+      color: #fff;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+    .popup-title { font-weight: 700; font-size: 15px; }
+    .popup-type { font-size: 11px; opacity: 0.9; }
+    .popup-close {
+      background: rgba(255,255,255,0.18);
+      color: #fff;
+      border: none;
+      width: 26px;
+      height: 26px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 15px;
+      display: grid;
+      place-items: center;
+    }
+    .popup-close:hover { background: rgba(255,255,255,0.3); }
+    .popup-body {
+      padding: 12px 14px;
+      overflow-y: auto;
+      font-size: 13px;
+    }
+    .popup-illus {
+      width: 100%;
+      height: 110px;
+      border-radius: 8px;
+      background: #f0fdf4;
+      border: 1px solid var(--border);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .popup-metrics {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin: 10px 0;
+    }
+    .popup-metric {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 8px;
+    }
+    .popup-metric-k { font-size: 11px; color: var(--muted); }
+    .popup-metric-v { font-size: 14px; font-weight: 700; color: var(--ink); }
+
+    /* Bottom Status Bar */
+    .statusbar {
+      height: var(--status-h);
+      background: #14221a;
+      color: #d1fae5;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 16px;
+      font-size: 12px;
+      flex-shrink: 0;
+      gap: 12px;
+      overflow-x: auto;
+    }
+    .status-group {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      white-space: nowrap;
+    }
+    .status-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .dot-green { width: 8px; height: 8px; border-radius: 50%; background: #22c55e; }
+    .dot-amber { width: 8px; height: 8px; border-radius: 50%; background: #f59e0b; }
+
+    /* Full Page Views (Dashboard, Crops, IoT, Reports, Admin) */
+    .page-container {
+      max-width: 1260px;
+      margin: 0 auto;
+      padding: 20px 20px 48px;
+    }
+    .page-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .page-title { font-size: 22px; font-weight: 700; margin: 0; }
+    .page-sub { font-size: 13px; color: var(--muted); margin: 2px 0 0; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+    .card-title {
+      font-size: 15px;
+      font-weight: 700;
+      margin: 0 0 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: var(--shadow);
+    }
+    .kpi-label { font-size: 12px; color: var(--muted); font-weight: 500; }
+    .kpi-value { font-size: 24px; font-weight: 700; margin: 4px 0; color: var(--ink); font-variant-numeric: tabular-nums; }
+    .kpi-foot { font-size: 11px; color: var(--muted); display: flex; justify-content: space-between; align-items: center; }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 16px;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+    }
+    .chart-box {
+      position: relative;
+      height: 250px;
+      width: 100%;
+    }
+    .chart-box-sm {
+      position: relative;
+      height: 150px;
+      width: 100%;
+    }
+
+    /* Tables */
+    .table-wrap { overflow-x: auto; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    th, td {
+      padding: 10px 12px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    th {
+      background: var(--surface-soft);
+      font-weight: 600;
+      color: var(--muted);
+      font-size: 12px;
+    }
+    tr:hover td { background: #f8fbf9; }
+    .num { text-align: right; font-variant-numeric: tabular-nums; }
+
+    /* Progress Bar */
+    .progress-bar {
+      width: 100px;
+      height: 8px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      display: inline-block;
+      vertical-align: middle;
+      margin-right: 6px;
+    }
+    .progress-fill {
+      height: 100%;
+      background: var(--brand);
+      border-radius: 999px;
+    }
+
+    /* Sub-tabs (Admin) */
+    .sub-tabs {
+      display: flex;
+      gap: 6px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+      margin-bottom: 16px;
+      overflow-x: auto;
+    }
+    .sub-tab {
+      font: inherit;
+      font-size: 13px;
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .sub-tab.active {
+      background: var(--brand);
+      color: #fff;
+      border-color: var(--brand);
+      font-weight: 600;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.5);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 60;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--surface);
+      border-radius: var(--radius);
+      max-width: 620px;
+      width: 100%;
+      max-height: 88vh;
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--shadow-lg);
+      overflow: hidden;
+    }
+    .modal-header {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .modal-body {
+      padding: 16px 18px;
+      overflow-y: auto;
+    }
+    .modal-footer {
+      padding: 12px 18px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      background: var(--surface-soft);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .alert-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid #fecaca;
+      background: #fef2f2;
+      margin-bottom: 8px;
+      font-size: 12px;
+    }
+    .alert-row.warn {
+      border-color: #fde68a;
+      background: #fffbeb;
+    }
+
+    .code-box {
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 12px;
+      border-radius: 8px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      overflow-x: auto;
+      line-height: 1.5;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 28px 16px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 1024px) {
+      .side-panel { width: 255px; }
+      .side-panel.right { width: 250px; }
+      .brand-sub { display: none; }
+    }
+    @media (max-width: 820px) {
+      .side-panel {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        left: 0;
+        box-shadow: var(--shadow-lg);
+      }
+      .side-panel.right {
+        left: auto;
+        right: 0;
+      }
+      .sim-badge span.hide-sm { display: none; }
+      .search-box { width: 170px; }
+    }
+
+    @media print {
+      .topbar, .statusbar, .stage-toolbar, .side-panel, .no-print { display: none !important; }
+      body, .app-shell, .workspace, .view-section { overflow: visible !important; height: auto !important; }
+      #view-reports { display: block !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon">3D</div>
+        <div>
+          <div class="brand-title">3D SMART FARM</div>
+          <span class="brand-sub">Interactive Smart Agriculture Simulator</span>
+        </div>
+      </div>
+
+      <nav class="nav-tabs" aria-label="เมนูหลัก">
+        <button class="nav-btn active" data-view="3d">🌱 ฟาร์ม 3 มิติ</button>
+        <button class="nav-btn" data-view="dashboard">📊 Dashboard</button>
+        <button class="nav-btn" data-view="crops">🌾 จัดการพื้นที่</button>
+        <button class="nav-btn" data-view="iot">🎛️ ควบคุม IoT</button>
+        <button class="nav-btn" data-view="reports">📈 รายงาน</button>
+        <button class="nav-btn" data-view="admin">⚙️ ตั้งค่าระบบ</button>
+      </nav>
+
+      <div class="header-actions">
+        <span class="sim-badge" title="ข้อมูลเซนเซอร์และอุปกรณ์ทำงานในโหมดจำลอง">
+          <span class="sim-dot"></span>
+          <span class="hide-sm">Simulation Mode</span>
+        </span>
+        <button class="btn btn-sm" id="btn-guide" title="คู่มือการติดตั้งและใช้งาน">📘 คู่มือ</button>
+      </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="workspace">
+      <!-- ==================== VIEW 1: 3D SMART FARM ==================== -->
+      <section id="view-3d" class="view-section active">
+        <!-- Left Dashboard Sidebar -->
+        <aside class="side-panel" id="panel-left">
+          <div class="panel-header">
+            <span class="panel-title">📡 เซนเซอร์ IoT (จำลอง)</span>
+            <button class="btn btn-sm" id="toggle-sim-btn" title="หยุด/เริ่มการจำลองอัตโนมัติ">⏸ หยุด</button>
+          </div>
+          <div class="panel-body">
+            <div class="sensor-grid-mini" id="left-sensors-grid"></div>
+            <div style="margin-top:12px;">
+              <div style="font-size:12px;font-weight:700;margin-bottom:6px;display:flex;justify-content:space-between;">
+                <span>แนวโน้มอุณหภูมิ / ความชื้น</span>
+                <span style="font-size:10px;color:var(--muted);">Real-time จำลอง</span>
+              </div>
+              <div class="chart-box-sm">
+                <canvas id="mini-trend-chart"></canvas>
+              </div>
+            </div>
+            <div style="margin-top:12px;">
+              <div style="font-size:12px;font-weight:700;margin-bottom:6px;">🚨 การแจ้งเตือนล่าสุด</div>
+              <div id="left-alerts-list"></div>
+            </div>
+          </div>
+        </aside>
+
+        <!-- Center 3D Canvas -->
+        <div class="stage-wrap">
+          <div id="three-container"></div>
+          <div id="labels-layer"></div>
+
+          <!-- Floating Top Controls -->
+          <div class="stage-toolbar">
+            <div class="stage-toolbar-group">
+              <button class="btn btn-sm float-btn" id="btn-toggle-left" title="ซ่อน/แสดงแถบ Dashboard ซ้าย">◀ เซนเซอร์</button>
+              <div class="search-box">
+                <span class="search-icon">🔍</span>
+                <input type="text" id="zone-search" placeholder="ค้นหาพื้นที่ในฟาร์ม (15 โซน)..." autocomplete="off" />
+                <div class="search-results" id="zone-search-results"></div>
+              </div>
+            </div>
+
+            <div class="stage-toolbar-group">
+              <div class="layer-menu">
+                <button class="btn btn-sm float-btn" id="btn-layer-menu">🗂️ เลเยอร์พื้นที่</button>
+                <div class="layer-dropdown" id="layer-dropdown">
+                  <div style="font-size:12px;font-weight:700;margin-bottom:6px;">แสดง/ซ่อนเลเยอร์ 3 มิติ</div>
+                  <label class="layer-check"><input type="checkbox" data-layer="buildings" checked /> อาคารและโครงสร้าง</label>
+                  <label class="layer-check"><input type="checkbox" data-layer="crops" checked /> พื้นที่เพาะปลูก</label>
+                  <label class="layer-check"><input type="checkbox" data-layer="livestock" checked /> ปศุสัตว์และประมง</label>
+                  <label class="layer-check"><input type="checkbox" data-layer="utilities" checked /> ระบบน้ำและพลังงาน</label>
+                  <label class="layer-check"><input type="checkbox" data-layer="iot" checked /> IoT และสถานีควบคุม</label>
+                </div>
+              </div>
+              <button class="btn btn-sm float-btn" id="btn-toggle-labels">🏷️ ซ่อนป้ายชื่อ</button>
+              <button class="btn btn-sm float-btn" id="btn-day-night">☀️ กลางวัน</button>
+              <button class="btn btn-sm float-btn" id="btn-reset-cam">🎯 Reset Camera</button>
+              <button class="btn btn-sm float-btn" id="btn-toggle-right" title="ซ่อน/แสดงแผงควบคุมขวา">ควบคุม ▶</button>
+            </div>
+          </div>
+
+          <div class="stage-hint">คลิกซ้ายลากเพื่อหมุน • เลื่อนลูกกลิ้งเพื่อซูม • คลิกขวาเพื่อเลื่อน • คลิกที่อาคาร/แปลงเพื่อดูรายละเอียด</div>
+
+          <!-- 3D Object Detail Popup -->
+          <div class="zone-popup" id="zone-popup" role="dialog" aria-label="รายละเอียดพื้นที่">
+            <div class="popup-header">
+              <div>
+                <div class="popup-title" id="popup-name">ชื่อพื้นที่</div>
+                <div class="popup-type" id="popup-type">ประเภทพื้นที่</div>
+              </div>
+              <button class="popup-close" id="popup-close" aria-label="ปิด">✕</button>
+            </div>
+            <div class="popup-body">
+              <div class="popup-illus" id="popup-illus"></div>
+              <p id="popup-desc" style="margin:0 0 8px;color:var(--muted);font-size:12px;"></p>
+              <div style="font-size:12px;font-weight:700;margin-bottom:4px;">ค่าข้อมูลพื้นที่ (จำลองแบบ Real-time)</div>
+              <div class="popup-metrics" id="popup-metrics"></div>
+              <div style="font-size:12px;font-weight:700;margin:8px 0 4px;">อุปกรณ์ที่เกี่ยวข้อง</div>
+              <div id="popup-devices"></div>
+              <div id="popup-crop-info" style="margin-top:8px;"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Device Control Sidebar -->
+        <aside class="side-panel right" id="panel-right">
+          <div class="panel-header">
+            <span class="panel-title">🎛️ ควบคุมอุปกรณ์ IoT</span>
+            <span class="status-pill pill-ok" id="active-dev-badge">0 เปิดอยู่</span>
+          </div>
+          <div class="panel-body">
+            <div id="right-devices-list"></div>
+
+            <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--border);">
+              <div style="font-size:12px;font-weight:700;margin-bottom:8px;">⏰ ตั้งเวลารดน้ำอัตโนมัติ</div>
+              <div style="display:flex;gap:6px;align-items:center;margin-bottom:6px;">
+                <input type="time" id="quick-sched-time" value="06:30" />
+                <input type="number" id="quick-sched-dur" value="15" min="1" max="120" style="width:72px;" title="นาที" />
+                <span style="font-size:11px;color:var(--muted);">นาที</span>
+              </div>
+              <label style="display:flex;align-items:center;gap:6px;font-weight:500;cursor:pointer;">
+                <input type="checkbox" id="quick-sched-enabled" checked style="width:auto;" /> เปิดใช้งานตารางรดน้ำ
+              </label>
+            </div>
+
+            <div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border);">
+              <div style="font-size:12px;font-weight:700;margin-bottom:6px;">⚡ ระบบอัตโนมัติ (Threshold)</div>
+              <label style="display:flex;align-items:center;gap:6px;font-weight:500;cursor:pointer;margin-bottom:6px;">
+                <input type="checkbox" id="auto-mode-toggle" checked style="width:auto;" /> สั่งงานอัตโนมัติตามค่า Threshold
+              </label>
+              <div style="font-size:11px;color:var(--muted);background:var(--surface-soft);padding:8px;border-radius:8px;border:1px solid var(--border);">
+                • ดินแห้ง &lt; <strong id="lbl-th-soil">40</strong>% → เปิดรดน้ำ<br/>
+                • อุณหภูมิ &gt; <strong id="lbl-th-temp">34</strong>°C → เปิดพัดลม/พ่นหมอก<br/>
+                • ความชื้น &lt; <strong id="lbl-th-hum">55</strong>% → เปิดพ่นหมอก
+              </div>
+            </div>
+          </div>
+        </aside>
+      </section>
+
+      <!-- ==================== VIEW 2: IOT DASHBOARD ==================== -->
+      <section id="view-dashboard" class="view-section">
+        <div class="page-container">
+          <div class="page-header">
+            <div>
+              <h1 class="page-title">IoT Smart Farm Dashboard</h1>
+              <p class="page-sub">ตรวจสอบค่าเซนเซอร์ทั้ง 10 ตัวแบบเรียลไทม์ (ข้อมูลจำลองอัปเดตอัตโนมัติทุก 3 วินาที)</p>
+            </div>
+            <div style="display:flex;gap:8px;">
+              <button class="btn" id="btn-dash-randomize">🔄 จำลองเหตุการณ์สุ่ม</button>
+              <button class="btn btn-primary" onclick="switchView('3d')">🌱 กลับสู่ฉาก 3 มิติ</button>
+            </div>
+          </div>
+
+          <div class="kpi-grid" id="dash-sensors-grid"></div>
+
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-title">
+                <span>🌡️ อุณหภูมิอากาศ &amp; ความชื้นสัมพัทธ์</span>
+                <span class="status-pill pill-ok">ข้อมูลจำลอง</span>
+              </div>
+              <div class="chart-box"><canvas id="dash-temp-hum-chart"></canvas></div>
+            </div>
+            <div class="card">
+              <div class="card-title">
+                <span>💧 ความชื้นในดิน &amp; ระดับน้ำในถัง</span>
+                <span class="status-pill pill-ok">ข้อมูลจำลอง</span>
+              </div>
+              <div class="chart-box"><canvas id="dash-soil-water-chart"></canvas></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">
+              <span>🚨 ระบบแจ้งเตือนค่าผิดปกติ (Alert Log)</span>
+              <button class="btn btn-sm" id="btn-clear-alerts">ล้างประวัติ</button>
+            </div>
+            <div id="dash-alerts-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 3: CROP MANAGEMENT ==================== -->
+      <section id="view-crops" class="view-section">
+        <div class="page-container">
+          <div class="page-header">
+            <div>
+              <h1 class="page-title">ระบบจัดการพื้นที่เพาะปลูกและแปลงเกษตร</h1>
+              <p class="page-sub">เพิ่ม แก้ไข ลบข้อมูลแปลงเกษตร บันทึกการให้น้ำ/ใส่ปุ๋ย และเชื่อมโยงกับแผนที่ 3 มิติ (ข้อมูลตัวอย่างสำหรับทดลอง)</p>
+            </div>
+            <button class="btn btn-primary" id="btn-add-crop">+ เพิ่มแปลงเกษตร</button>
+          </div>
+
+          <div class="kpi-grid" id="crop-kpi-grid"></div>
+
+          <div class="card">
+            <div class="card-title">
+              <span>รายการแปลงเพาะปลูกทั้งหมด</span>
+              <input type="text" id="crop-search" placeholder="ค้นหาชื่อแปลงหรือชนิดพืช..." style="width:240px;" />
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>แปลง / โซน 3 มิติ</th>
+                    <th>ชนิดพืช</th>
+                    <th>วันที่เริ่มปลูก</th>
+                    <th>วันเก็บเกี่ยว</th>
+                    <th class="num">ผลผลิต (กก.)</th>
+                    <th>การเจริญเติบโต</th>
+                    <th>ประวัติล่าสุด</th>
+                    <th>จัดการ</th>
+                  </tr>
+                </thead>
+                <tbody id="crops-table-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 4: IOT CONTROL ==================== -->
+      <section id="view-iot" class="view-section">
+        <div class="page-container">
+          <div class="page-header">
+            <div>
+              <h1 class="page-title">ระบบควบคุมอุปกรณ์อัจฉริยะ (IoT Control Center)</h1>
+              <p class="page-sub">สั่งงานอุปกรณ์ในโหมดจำลอง ตั้งเวลารดน้ำ กำหนดค่า Threshold และเตรียมเชื่อมต่อ ESP32 / MQTT / REST API</p>
+            </div>
+            <div style="display:flex;gap:8px;">
+              <button class="btn" id="btn-all-off">ปิดอุปกรณ์ทั้งหมด</button>
+              <button class="btn btn-primary" id="btn-demo-scenario">✨ ทดสอบเปิดระบบรดน้ำ+พ่นหมอก</button>
+            </div>
+          </div>
+
+          <div class="grid-3" id="iot-devices-cards"></div>
+
+          <div class="grid-2" style="margin-top:16px;">
+            <div class="card">
+              <div class="card-title">🎚️ กำหนดค่า Threshold สำหรับเซนเซอร์</div>
+              <div class="form-grid">
+                <div>
+                  <label>ความชื้นในดินต่ำสุด (%) → เปิดรดน้ำ</label>
+                  <input type="number" id="th-soil" value="40" min="10" max="90" />
+                </div>
+                <div>
+                  <label>อุณหภูมิสูงสุด (°C) → เปิดพัดลม/พ่นหมอก</label>
+                  <input type="number" id="th-temp" value="34" min="20" max="45" />
+                </div>
+                <div>
+                  <label>ความชื้นอากาศต่ำสุด (%) → เปิดพ่นหมอก</label>
+                  <input type="number" id="th-hum" value="55" min="20" max="90" />
+                </div>
+                <div>
+                  <label>ระดับน้ำในถังต่ำสุด (%) → แจ้งเตือน</label>
+                  <input type="number" id="th-water" value="25" min="5" max="80" />
+                </div>
+                <div>
+                  <label>ค่า pH น้ำต่ำสุด</label>
+                  <input type="number" id="th-ph-min" value="6.2" step="0.1" min="4" max="9" />
+                </div>
+                <div>
+                  <label>ค่า pH น้ำสูงสุด</label>
+                  <input type="number" id="th-ph-max" value="7.8" step="0.1" min="5" max="10" />
+                </div>
+              </div>
+              <button class="btn btn-primary" id="btn-save-thresholds">บันทึกค่า Threshold</button>
+            </div>
+
+            <div class="card">
+              <div class="card-title">⏰ ตารางตั้งเวลารดน้ำอัตโนมัติ</div>
+              <div class="form-grid">
+                <div>
+                  <label>เวลาเริ่มต้น</label>
+                  <input type="time" id="iot-sched-time" value="06:30" />
+                </div>
+                <div>
+                  <label>ระยะเวลา (นาที)</label>
+                  <input type="number" id="iot-sched-dur" value="15" min="1" max="120" />
+                </div>
+                <div>
+                  <label>ความถี่</label>
+                  <select id="iot-sched-freq">
+                    <option value="ทุกวัน">ทุกวัน</option>
+                    <option value="วันเว้นวัน">วันเว้นวัน</option>
+                    <option value="จันทร์-ศุกร์">จันทร์-ศุกร์</option>
+                  </select>
+                </div>
+              </div>
+              <button class="btn btn-primary" id="btn-save-schedule">บันทึกตารางเวลา</button>
+              <div id="schedule-status-text" style="margin-top:10px;font-size:12px;color:var(--brand-dark);"></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">
+              <span>🔌 โครงสร้างการเชื่อมต่อฮาร์ดแวร์ในอนาคต (ESP32 / MQTT / REST API)</span>
+              <span class="status-pill pill-warn">Simulation Mode Active</span>
+            </div>
+            <div class="form-grid">
+              <div>
+                <label>โปรโตคอลการเชื่อมต่อ</label>
+                <select id="api-protocol">
+                  <option value="MQTT">MQTT over WebSocket (ESP32)</option>
+                  <option value="REST">REST API (JSON / HTTPS)</option>
+                </select>
+              </div>
+              <div>
+                <label>Endpoint / Broker URL</label>
+                <input type="text" id="api-endpoint" value="wss://broker.smartfarm.local:8883/mqtt" />
+              </div>
+              <div>
+                <label>Topic / API Path</label>
+                <input type="text" id="api-topic" value="smartfarm/zone1/telemetry" />
+              </div>
+            </div>
+            <div style="font-size:12px;font-weight:600;margin-bottom:6px;">ตัวอย่าง JSON Payload ปัจจุบัน (พร้อมส่งออกไปยัง ESP32/MQTT):</div>
+            <pre class="code-box" id="iot-payload-preview"></pre>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 5: ANALYTICS & REPORTS ==================== -->
+      <section id="view-reports" class="view-section">
+        <div class="page-container">
+          <div class="page-header">
+            <div>
+              <h1 class="page-title">ระบบวิเคราะห์และรายงานฟาร์มอัจฉริยะ</h1>
+              <p class="page-sub">ภาพรวมผลผลิต การใช้น้ำ ต้นทุน-รายรับ และการทำงานของอุปกรณ์ (ข้อมูลตัวอย่างจำลองสำหรับสาธิต)</p>
+            </div>
+            <div style="display:flex;gap:8px;" class="no-print">
+              <button class="btn" id="btn-export-csv">📄 ส่งออก CSV</button>
+              <button class="btn btn-primary" id="btn-export-pdf">🖨️ พิมพ์ / ส่งออก PDF</button>
+            </div>
+          </div>
+
+          <div class="kpi-grid" id="report-kpi-grid"></div>
+
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-title"><span>🌡️ กราฟอุณหภูมิและความชื้นเฉลี่ยรายเดือน</span><span class="status-pill pill-off">ข้อมูลตัวอย่าง</span></div>
+              <div class="chart-box"><canvas id="rep-climate-chart"></canvas></div>
+            </div>
+            <div class="card">
+              <div class="card-title"><span>💧 กราฟการใช้น้ำรายเดือน (ลบ.ม.)</span><span class="status-pill pill-off">ข้อมูลตัวอย่าง</span></div>
+              <div class="chart-box"><canvas id="rep-water-chart"></canvas></div>
+            </div>
+            <div class="card">
+              <div class="card-title"><span>🌾 รายงานผลผลิตรายเดือน (กิโลกรัม)</span><span class="status-pill pill-off">ข้อมูลตัวอย่าง</span></div>
+              <div class="chart-box"><canvas id="rep-yield-chart"></canvas></div>
+            </div>
+            <div class="card">
+              <div class="card-title"><span>💰 รายงานต้นทุนและรายรับ (บาท)</span><span class="status-pill pill-off">ข้อมูลตัวอย่าง</span></div>
+              <div class="chart-box"><canvas id="rep-finance-chart"></canvas></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title"><span>⚙️ รายงานการทำงานของอุปกรณ์ IoT (สะสมในเซสชันและตัวอย่าง)</span></div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>ชื่ออุปกรณ์</th>
+                    <th>โซนติดตั้ง</th>
+                    <th>สถานะปัจจุบัน</th>
+                    <th class="num">จำนวนครั้งที่สั่งงาน</th>
+                    <th class="num">พลังงานเฉลี่ย (W)</th>
+                  </tr>
+                </thead>
+                <tbody id="rep-device-table"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 6: ADMIN & SETTINGS ==================== -->
+      <section id="view-admin" class="view-section">
+        <div class="page-container">
+          <!-- Login Gate -->
+          <div id="admin-login-box" class="card" style="max-width:420px;margin:40px auto;">
+            <h2 style="margin:0 0 6px;font-size:19px;">🔐 เข้าสู่ระบบผู้ดูแลระบบ (Admin)</h2>
+            <p style="margin:0 0 14px;font-size:12px;color:var(--muted);">จัดการข้อมูลพื้นที่ เซนเซอร์ อุปกรณ์ ผู้ใช้งาน และแก้ไขตำแหน่ง/เพิ่มโมเดลในฉาก 3 มิติ</p>
+            <div style="background:var(--brand-soft);color:var(--brand-dark);padding:8px 10px;border-radius:8px;font-size:12px;margin-bottom:12px;">
+              <strong>บัญชีทดสอบ:</strong> ชื่อผู้ใช้ <code>admin</code> / รหัสผ่าน <code>smartfarm2025</code>
+            </div>
+            <div style="margin-bottom:10px;">
+              <label>ชื่อผู้ใช้งาน</label>
+              <input type="text" id="admin-user" value="admin" />
+            </div>
+            <div style="margin-bottom:12px;">
+              <label>รหัสผ่าน</label>
+              <input type="password" id="admin-pass" value="smartfarm2025" />
+            </div>
+            <div id="admin-login-err" style="color:var(--danger);font-size:12px;margin-bottom:8px;"></div>
+            <button class="btn btn-primary" id="btn-admin-login" style="width:100%;">เข้าสู่ระบบ Admin</button>
+          </div>
+
+          <!-- Admin Panel -->
+          <div id="admin-panel" style="display:none;">
+            <div class="page-header">
+              <div>
+                <h1 class="page-title">⚙️ ศูนย์ผู้ดูแลระบบ (Admin Console)</h1>
+                <p class="page-sub">จัดการข้อมูลฟาร์ม เซนเซอร์ อุปกรณ์ ผู้ใช้ และการปรับแต่งโมเดล 3 มิติ</p>
+              </div>
+              <button class="btn btn-danger btn-sm" id="btn-admin-logout">ออกจากระบบ</button>
+            </div>
+
+            <div class="sub-tabs" id="admin-subtabs">
+              <button class="sub-tab active" data-atab="scene3d">🧊 โมเดล &amp; ฉาก 3 มิติ</button>
+              <button class="sub-tab" data-atab="zones">🗺️ ข้อมูลพื้นที่ฟาร์ม</button>
+              <button class="sub-tab" data-atab="sensors">📡 เซนเซอร์ &amp; แจ้งเตือน</button>
+              <button class="sub-tab" data-atab="users">👥 ผู้ใช้งาน</button>
+              <button class="sub-tab" data-atab="storage">💾 ข้อมูลระบบ</button>
+            </div>
+
+            <!-- Admin Tab 1: 3D Scene Editor -->
+            <div class="admin-tab-pane" id="atab-scene3d">
+              <div class="grid-2">
+                <div class="card">
+                  <div class="card-title">ปรับตำแหน่งและขนาดโมเดล 3 มิติ</div>
+                  <div style="margin-bottom:10px;">
+                    <label>เลือกองค์ประกอบในฉาก 3 มิติ</label>
+                    <select id="admin-3d-select"></select>
+                  </div>
+                  <div class="form-grid">
+                    <div>
+                      <label>ตำแหน่ง X (<span id="val-pos-x">0</span>)</label>
+                      <input type="range" id="admin-pos-x" min="-28" max="28" step="0.5" />
+                    </div>
+                    <div>
+                      <label>ตำแหน่ง Z (<span id="val-pos-z">0</span>)</label>
+                      <input type="range" id="admin-pos-z" min="-24" max="24" step="0.5" />
+                    </div>
+                    <div>
+                      <label>ขนาด Scale (<span id="val-scale">1.0</span>)</label>
+                      <input type="range" id="admin-scale" min="0.5" max="2.0" step="0.1" />
+                    </div>
+                    <div>
+                      <label>หมุนองศา Y (<span id="val-rot">0</span>°)</label>
+                      <input type="range" id="admin-rot" min="0" max="360" step="15" />
+                    </div>
+                  </div>
+                  <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                    <button class="btn btn-primary btn-sm" id="btn-preview-3d-obj">👁️ ดูผลในฉาก 3 มิติ</button>
+                    <button class="btn btn-danger btn-sm" id="btn-delete-3d-obj">🗑️ ลบองค์ประกอบที่เลือก</button>
+                  </div>
+                </div>
+
+                <div class="card">
+                  <div class="card-title">เพิ่มองค์ประกอบใหม่เข้าสู่ฉาก 3 มิติ</div>
+                  <div class="form-grid">
+                    <div>
+                      <label>ชื่อพื้นที่/อุปกรณ์ใหม่</label>
+                      <input type="text" id="new-obj-name" placeholder="เช่น โรงเรือนสมาร์ท #2" />
+                    </div>
+                    <div>
+                      <label>รูปแบบโมเดล 3 มิติ</label>
+                      <select id="new-obj-kind">
+                        <option value="greenhouse">โรงเรือนกระจก</option>
+                        <option value="solar">แผงโซลาร์เซลล์</option>
+                        <option value="tank">ถังเก็บน้ำ</option>
+                        <option value="plot">แปลงปลูกผัก</option>
+                        <option value="cabin">อาคาร/สถานีควบคุม</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label>ตำแหน่ง X (-25 ถึง 25)</label>
+                      <input type="number" id="new-obj-x" value="0" min="-25" max="25" />
+                    </div>
+                    <div>
+                      <label>ตำแหน่ง Z (-20 ถึง 20)</label>
+                      <input type="number" id="new-obj-z" value="18" min="-20" max="20" />
+                    </div>
+                  </div>
+                  <button class="btn btn-primary" id="btn-add-3d-obj">+ เพิ่มลงในฉาก 3 มิติ</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Admin Tab 2: Zones Data -->
+            <div class="admin-tab-pane" id="atab-zones" style="display:none;">
+              <div class="card">
+                <div class="card-title">จัดการข้อมูลพื้นที่ฟาร์มทั้งหมด</div>
+                <div class="table-wrap">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>ID</th>
+                        <th>ชื่อพื้นที่</th>
+                        <th>ประเภท</th>
+                        <th>เลเยอร์</th>
+                        <th>รายละเอียด</th>
+                        <th>บันทึก</th>
+                      </tr>
+                    </thead>
+                    <tbody id="admin-zones-tbody"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <!-- Admin Tab 3: Sensors & Alerts -->
+            <div class="admin-tab-pane" id="atab-sensors" style="display:none;">
+              <div class="card">
+                <div class="card-title">ตั้งค่าการจำลองเซนเซอร์และระบบแจ้งเตือน</div>
+                <div class="form-grid">
+                  <div>
+                    <label>รอบการอัปเดตข้อมูลจำลอง (วินาที)</label>
+                    <select id="admin-sim-interval">
+                      <option value="2000">ทุก 2 วินาที</option>
+                      <option value="3000" selected>ทุก 3 วินาที</option>
+                      <option value="5000">ทุก 5 วินาที</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label>เปิดระบบแจ้งเตือนอัตโนมัติ</label>
+                    <select id="admin-alert-enabled">
+                      <option value="true" selected>เปิดใช้งาน</option>
+                      <option value="false">ปิดใช้งาน</option>
+                    </select>
+                  </div>
+                </div>
+                <button class="btn btn-primary" id="btn-save-admin-sim">บันทึกการตั้งค่าเซนเซอร์</button>
+              </div>
+            </div>
+
+            <!-- Admin Tab 4: Users -->
+            <div class="admin-tab-pane" id="atab-users" style="display:none;">
+              <div class="card">
+                <div class="card-title">จัดการข้อมูลผู้ใช้งานระบบ</div>
+                <div class="form-grid">
+                  <div>
+                    <label>ชื่อ-สกุล</label>
+                    <input type="text" id="new-user-name" placeholder="เช่น สมชาย เกษตรยุคใหม่" />
+                  </div>
+                  <div>
+                    <label>บทบาท</label>
+                    <select id="new-user-role">
+                      <option value="ผู้ดูแลระบบ">ผู้ดูแลระบบ</option>
+                      <option value="ผู้จัดการฟาร์ม">ผู้จัดการฟาร์ม</option>
+                      <option value="เจ้าหน้าที่ IoT">เจ้าหน้าที่ IoT</option>
+                      <option value="ผู้เยี่ยมชม">ผู้เยี่ยมชม</option>
+                    </select>
+                  </div>
+                  <div style="display:flex;align-items:flex-end;">
+                    <button class="btn btn-primary" id="btn-add-user">+ เพิ่มผู้ใช้งาน</button>
+                  </div>
+                </div>
+                <div class="table-wrap">
+                  <table>
+                    <thead><tr><th>ชื่อผู้ใช้งาน</th><th>บทบาท</th><th>สถานะ</th><th>จัดการ</th></tr></thead>
+                    <tbody id="admin-users-tbody"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <!-- Admin Tab 5: Storage -->
+            <div class="admin-tab-pane" id="atab-storage" style="display:none;">
+              <div class="card">
+                <div class="card-title">จัดการข้อมูลในเครื่อง (LocalStorage)</div>
+                <p style="font-size:13px;color:var(--muted);">ระบบบันทึกข้อมูลแปลงเกษตร การตั้งค่า Threshold และองค์ประกอบ 3 มิติที่ปรับแต่งไว้ใน LocalStorage ของเบราว์เซอร์โดยอัตโนมัติ</p>
+                <button class="btn btn-danger" id="btn-reset-storage">รีเซ็ตข้อมูลทั้งหมดกลับเป็นค่าเริ่มต้น</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Status Bar -->
+    <footer class="statusbar">
+      <div class="status-group">
+        <span class="status-item"><span class="dot-green"></span> ระบบ 3D WebGL พร้อมใช้งาน</span>
+        <span class="status-item" id="sb-selected">โซนที่เลือก: ยังไม่ได้เลือก</span>
+      </div>
+      <div class="status-group">
+        <span class="status-item" id="sb-solar">☀️ โซลาร์: 4.8 kW</span>
+        <span class="status-item" id="sb-devices">🎛️ อุปกรณ์เปิด: 0/6</span>
+        <span class="status-item" id="sb-alerts"><span class="dot-amber"></span> แจ้งเตือน: 0</span>
+        <span class="status-item" id="sb-clock">--:--:--</span>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Modal: Add/Edit Crop -->
+  <div class="modal-backdrop" id="crop-modal">
+    <div class="modal">
+      <div class="modal-header">
+        <strong id="crop-modal-title">เพิ่มแปลงเกษตร</strong>
+        <button class="btn btn-sm" onclick="closeModal('crop-modal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="crop-edit-id" />
+        <div class="form-grid">
+          <div>
+            <label>ชื่อแปลงเกษตร</label>
+            <input type="text" id="crop-name" placeholder="เช่น แปลงผักสลัดไฮโดร #1" />
+          </div>
+          <div>
+            <label>เชื่อมโยงโซน 3 มิติ</label>
+            <select id="crop-zone-id"></select>
+          </div>
+          <div>
+            <label>ชนิดพืชที่ปลูก</label>
+            <input type="text" id="crop-plant" placeholder="เช่น ผักกรีนโอ๊ค / ข้าวหอมมะลิ" />
+          </div>
+          <div>
+            <label>วันที่เริ่มปลูก</label>
+            <input type="date" id="crop-start" />
+          </div>
+          <div>
+            <label>วันเก็บเกี่ยว (คาดการณ์)</label>
+            <input type="date" id="crop-harvest" />
+          </div>
+          <div>
+            <label>จำนวนผลผลิต (กก.)</label>
+            <input type="number" id="crop-yield" value="120" min="0" />
+          </div>
+          <div>
+            <label>ความคืบหน้าการเจริญเติบโต (%)</label>
+            <input type="number" id="crop-growth" value="50" min="0" max="100" />
+          </div>
+          <div>
+            <label>บันทึกการให้น้ำ/ใส่ปุ๋ยล่าสุด</label>
+            <input type="text" id="crop-log" placeholder="เช่น ให้น้ำ 15 นาที + ปุ๋ยอินทรีย์" />
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn" onclick="closeModal('crop-modal')">ยกเลิก</button>
+        <button class="btn btn-primary" id="btn-save-crop">บันทึกข้อมูล</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Setup & User Guide -->
+  <div class="modal-backdrop" id="guide-modal">
+    <div class="modal">
+      <div class="modal-header">
+        <strong>📘 คู่มือการติดตั้งและใช้งาน 3D SMART FARM</strong>
+        <button class="btn btn-sm" onclick="closeModal('guide-modal')">✕</button>
+      </div>
+      <div class="modal-body" style="font-size:13px;">
+        <h4 style="margin:0 0 6px;">1. วิธีใช้งานฉากฟาร์ม 3 มิติ</h4>
+        <ul style="margin:0 0 12px;padding-left:18px;">
+          <li><strong>หมุน/ซูม/เลื่อน:</strong> คลิกซ้ายลากเพื่อหมุนมุมมอง เลื่อนลูกกลิ้งเมาส์เพื่อซูม และคลิกขวาเพื่อเลื่อนฉาก (บนมือถือใช้ 1 นิ้วหมุน 2 นิ้วซูม)</li>
+          <li><strong>ดูรายละเอียด 15 โซน:</strong> คลิกที่อาคาร แปลงผัก โรงเรือน บ่อปลา หรือป้ายชื่อเพื่อเปิด Popup แสดงข้อมูลเซนเซอร์และสถานะอุปกรณ์</li>
+          <li><strong>ค้นหาและกรองเลเยอร์:</strong> ใช้ช่องค้นหาด้านบนเพื่อย้ายกล้องไปยังโซนที่ต้องการ หรือเปิด/ปิดเลเยอร์แต่ละหมวดได้ทันที</li>
+        </ul>
+
+        <h4 style="margin:0 0 6px;">2. ระบบจำลอง IoT และการควบคุมอุปกรณ์</h4>
+        <ul style="margin:0 0 12px;padding-left:18px;">
+          <li>แอปทำงานใน <strong>Simulation Mode</strong> ข้อมูลเซนเซอร์ทั้ง 10 ตัวจะอัปเดตอัตโนมัติและตอบสนองต่ออุปกรณ์ที่เปิดใช้งาน</li>
+          <li>เมื่อเปิด <strong>ระบบรดน้ำ</strong> จะเห็นละอองน้ำพุ่งในแปลงผัก, เปิด <strong>พัดลมโรงเรือน</strong> ใบพัดจะหมุน, เปิด <strong>ระบบพ่นหมอก</strong> จะมีหมอกในโรงเรือน และเปิด <strong>ระบบไฟส่องสว่าง</strong> (ลองสลับเป็นโหมดกลางคืน 🌙) ไฟฟาร์มจะสว่างขึ้นจริง</li>
+        </ul>
+
+        <h4 style="margin:0 0 6px;">3. การติดตั้งใช้งานแบบ Standalone และการเชื่อมต่อ IoT จริง</h4>
+        <ul style="margin:0 0 12px;padding-left:18px;">
+          <li>ดาวน์โหลดไฟล์ <code>index.html</code> แล้วเปิดผ่านเบราว์เซอร์สมัยใหม่ได้ทันที (รองรับ Chrome, Edge, Safari, Firefox)</li>
+          <li>หากต้องการเชื่อมต่อบอร์ด <strong>ESP32 / MQTT / REST API</strong> สามารถกำหนด Endpoint และดูรูปแบบ JSON Payload ได้ที่เมนู <em>ควบคุม IoT</em></li>
+          <li>การส่งออกไฟล์ CSV และพิมพ์เป็น PDF ในหน้ารายงานจะทำงานได้สมบูรณ์เมื่อเปิดไฟล์แบบ Standalone นอกหน้าต่าง Preview</li>
+        </ul>
+
+        <h4 style="margin:0 0 6px;">4. สิทธิ์ผู้ดูแลระบบ (Admin)</h4>
+        <p style="margin:0;">เข้าเมนู <strong>ตั้งค่าระบบ</strong> ใช้ชื่อผู้ใช้ <code>admin</code> รหัสผ่าน <code>smartfarm2025</code> เพื่อปรับตำแหน่ง/ขนาดโมเดล 3 มิติ เพิ่ม-ลบวัตถุในฉาก และจัดการผู้ใช้งาน</p>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-primary" onclick="closeModal('guide-modal')">เข้าใจแล้ว</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Libraries (Three.js r128 + OrbitControls + GLTFLoader + Chart.js 4) -->
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+  <script>
+    /* =====================================================================
+       1. APPLICATION STATE & SAMPLE DATA (Simulation Mode)
+       ===================================================================== */
+    const STORAGE_KEY = 'smart_farm_3d_state_v1';
+
+    const DEFAULT_ZONES = [
+      { id: 'z1',  name: 'บ้านพักและสำนักงานฟาร์ม', type: 'อาคารสำนักงาน', layer: 'buildings', kind: 'house', x: -16, z: -13, scale: 1, rot: 0,
+        desc: 'ศูนย์อำนวยการบริหารจัดการฟาร์ม ห้องประชุม และที่พักผู้ดูแลระบบ พร้อมจุดเชื่อมต่อเครือข่ายหลัก',
+        devices: ['lighting'], metrics: ['temp', 'hum', 'solarKw'] },
+      { id: 'z2',  name: 'แปลงปลูกผักอัจฉริยะ', type: 'แปลงเปิดกลางแจ้ง', layer: 'crops', kind: 'vegPlot', x: -3, z: -11, scale: 1, rot: 0,
+        desc: 'แปลงผักปลอดสารพิษติดตั้งเซนเซอร์วัดความชื้นในดินและหัวสปริงเกลอร์รดน้ำอัตโนมัติตามค่า Threshold',
+        devices: ['irrigation', 'pump'], metrics: ['soil', 'temp', 'light'] },
+      { id: 'z3',  name: 'โรงเรือนปลูกผักระบบปิด', type: 'Smart Greenhouse', layer: 'crops', kind: 'greenhouse', x: 11, z: -11, scale: 1, rot: 0,
+        desc: 'โรงเรือนควบคุมอุณหภูมิ ความชื้น แสงสว่าง พัดลมระบายอากาศ และระบบพ่นหมอกอัตโนมัติ',
+        devices: ['fan', 'mist', 'lighting', 'irrigation'], metrics: ['temp', 'hum', 'soil', 'light'] },
+      { id: 'z4',  name: 'แปลงปลูกข้าว', type: 'นาข้าวอัจฉริยะ', layer: 'crops', kind: 'riceField', x: -15, z: 2, scale: 1, rot: 0,
+        desc: 'แปลงนาข้าวแบบเปียกสลับแห้ง (AWD) ควบคุมระดับน้ำด้วยเซนเซอร์เพื่อประหยัดน้ำและลดก๊าซมีเทน',
+        devices: ['pump'], metrics: ['soil', 'rain', 'waterTemp'] },
+      { id: 'z5',  name: 'สวนผลไม้', type: 'ไม้ผลระบบน้ำหยด', layer: 'crops', kind: 'orchard', x: 14, z: 3, scale: 1, rot: 0,
+        desc: 'สวนมะม่วงและผลไม้เศรษฐกิจ ใช้ระบบน้ำหยดอัจฉริยะพร้อมตรวจวัดแสงและความชื้นดิน',
+        devices: ['irrigation'], metrics: ['soil', 'light', 'temp'] },
+      { id: 'z6',  name: 'โรงเรือนเพาะเห็ด', type: 'โรงเรือนควบคุมความชื้น', layer: 'crops', kind: 'mushroom', x: 14, z: 14, scale: 1, rot: 0,
+        desc: 'โรงเรือนเพาะเห็ดนางฟ้าและเห็ดหลินจือ ควบคุมความชื้นสัมพัทธ์สูงด้วยระบบพ่นหมอกอัตโนมัติ',
+        devices: ['mist', 'fan'], metrics: ['hum', 'temp'] },
+      { id: 'z7',  name: 'บ่อเลี้ยงปลา Aquaponics', type: 'ระบบประมง+ปลูกผัก', layer: 'livestock', kind: 'aquaponics', x: -1, z: 3, scale: 1, rot: 0,
+        desc: 'ระบบเลี้ยงปลานิลควบคู่การปลูกพืชหมุนเวียนน้ำ ตรวจวัดค่า pH อุณหภูมิน้ำ และให้อาหารปลาอัตโนมัติ',
+        devices: ['feeder', 'pump'], metrics: ['ph', 'waterTemp'] },
+      { id: 'z8',  name: 'บ่อเก็บน้ำและระบบประปา', type: 'แหล่งน้ำสำรอง', layer: 'utilities', kind: 'reservoir', x: -16, z: 14, scale: 1, rot: 0,
+        desc: 'บ่อกักเก็บน้ำฝนและระบบกรองน้ำประปาฟาร์มสำหรับจ่ายน้ำไปยังถังเก็บและแปลงเพาะปลูก',
+        devices: ['pump'], metrics: ['waterLevel', 'ph', 'rain'] },
+      { id: 'z9',  name: 'ระบบโซลาร์เซลล์', type: 'พลังงานแสงอาทิตย์', layer: 'utilities', kind: 'solar', x: 2, z: -17, scale: 1, rot: 0,
+        desc: 'แผงโซลาร์เซลล์ขนาด 6 kW พร้อมอินเวอร์เตอร์ จ่ายพลังงานสะอาดให้ปั๊มน้ำและระบบ IoT ทั้งฟาร์ม',
+        devices: ['lighting'], metrics: ['solarKw', 'light'] },
+      { id: 'z10', name: 'สถานีตรวจวัดสภาพอากาศ', type: 'Weather Station', layer: 'iot', kind: 'weather', x: 6, z: -2, scale: 1, rot: 0,
+        desc: 'เสาตรวจวัดสภาพอากาศอัตโนมัติ วัดอุณหภูมิ ความชื้น ความเข้มแสง ปริมาณน้ำฝน และความเร็วลม',
+        devices: [], metrics: ['temp', 'hum', 'light', 'rain'] },
+      { id: 'z11', name: 'ระบบปั๊มน้ำและถังเก็บน้ำ', type: 'สถานีสูบจ่ายน้ำ', layer: 'utilities', kind: 'tank', x: -8, z: 13, scale: 1, rot: 0,
+        desc: 'หอถังเก็บน้ำสูงพร้อมปั๊มแรงดันและเซนเซอร์อัลตราโซนิกวัดระดับน้ำแบบเรียลไทม์',
+        devices: ['pump', 'irrigation'], metrics: ['waterLevel', 'waterTemp'] },
+      { id: 'z12', name: 'คลังเก็บอุปกรณ์การเกษตร', type: 'อาคารคลังสินค้า', layer: 'buildings', kind: 'warehouse', x: -16, z: -5, scale: 1, rot: 0,
+        desc: 'โรงเก็บเครื่องจักรการเกษตร ปุ๋ยอินทรีย์ เมล็ดพันธุ์ และอุปกรณ์ซ่อมบำรุงระบบ IoT',
+        devices: ['lighting'], metrics: ['temp', 'hum'] },
+      { id: 'z13', name: 'โรงเลี้ยงสัตว์', type: 'ปศุสัตว์อัจฉริยะ', layer: 'livestock', kind: 'barn', x: 4, z: 14, scale: 1, rot: 0,
+        desc: 'โรงเรือนเลี้ยงสัตว์แบบระบายอากาศดี มีระบบตรวจวัดอุณหภูมิและพัดลมลดความร้อน',
+        devices: ['fan', 'lighting'], metrics: ['temp', 'hum'] },
+      { id: 'z14', name: 'ถนนและเส้นทางภายในฟาร์ม', type: 'โครงสร้างพื้นฐาน', layer: 'buildings', kind: 'roads', x: 0, z: 0, scale: 1, rot: 0,
+        desc: 'เครือข่ายถนนคอนกรีตและทางเดินเชื่อมโยงทุกโซนในฟาร์ม พร้อมเสาไฟส่องสว่างอัตโนมัติ',
+        devices: ['lighting'], metrics: ['light', 'rain'] },
+      { id: 'z15', name: 'สถานีควบคุมระบบ Smart Farm', type: 'ศูนย์ควบคุม IoT', layer: 'iot', kind: 'control', x: -7, z: -4, scale: 1, rot: 0,
+        desc: 'ตู้ควบคุมหลัก (ESP32 / PLC Gateway) รับส่งข้อมูลเซนเซอร์ผ่าน MQTT/Wi-Fi และสั่งงานรีเลย์ทั้งหมด',
+        devices: ['pump', 'irrigation', 'fan', 'lighting', 'feeder', 'mist'], metrics: ['solarKw', 'temp'] }
+    ];
+
+    const DEFAULT_CROPS = [
+      { id: 'c1', name: 'แปลงผักสลัดกรีนโอ๊ค A1', zoneId: 'z2', plant: 'ผักสลัดกรีนโอ๊ค', start: '2026-11-10', harvest: '2026-12-25', yieldKg: 145, growth: 78, log: 'ให้น้ำอัตโนมัติ 15 นาที (วันนี้ 06:30)' },
+      { id: 'c2', name: 'โรงเรือนเมล่อนญี่ปุ่น G1', zoneId: 'z3', plant: 'เมล่อนญี่ปุ่น', start: '2026-10-15', harvest: '2026-12-30', yieldKg: 320, growth: 85, log: 'พ่นหมอกลดอุณหภูมิ + ให้ปุ๋ย AB' },
+      { id: 'c3', name: 'แปลงข้าวหอมมะลิอินทรีย์ R1', zoneId: 'z4', plant: 'ข้าวหอมมะลิ 105', start: '2026-09-01', harvest: '2026-12-20', yieldKg: 1250, growth: 92, log: 'ระบายน้ำเตรียมเก็บเกี่ยว' },
+      { id: 'c4', name: 'สวนมะม่วงน้ำดอกไม้ F1', zoneId: 'z5', plant: 'มะม่วงน้ำดอกไม้สีทอง', start: '2026-07-01', harvest: '2027-01-15', yieldKg: 680, growth: 64, log: 'ระบบน้ำหยด 20 นาที + ปุ๋ยหมักชีวภาพ' },
+      { id: 'c5', name: 'โรงเพาะเห็ดนางฟ้า M1', zoneId: 'z6', plant: 'เห็ดนางฟ้าภูฐาน', start: '2026-11-20', harvest: '2026-12-18', yieldKg: 95, growth: 70, log: 'พ่นหมอกรักษาความชื้น 82%' }
+    ];
+
+    const DEFAULT_USERS = [
+      { id: 'u1', name: 'ผู้ดูแลระบบหลัก (Admin)', role: 'ผู้ดูแลระบบ', status: 'ใช้งานอยู่' },
+      { id: 'u2', name: 'สมชาย เกษตรพัฒนา', role: 'ผู้จัดการฟาร์ม', status: 'ใช้งานอยู่' },
+      { id: 'u3', name: 'สุนิสา วิศวกรรมไอโอที', role: 'เจ้าหน้าที่ IoT', status: 'ใช้งานอยู่' }
+    ];
+
+    const DEVICE_META = {
+      pump:       { name: 'ปั๊มน้ำหลัก', zone: 'สถานีสูบจ่ายน้ำ', watts: 750, topic: 'smartfarm/dev/pump' },
+      irrigation: { name: 'ระบบรดน้ำอัตโนมัติ', zone: 'แปลงผัก & สวนผลไม้', watts: 180, topic: 'smartfarm/dev/irrigation' },
+      fan:        { name: 'พัดลมโรงเรือน', zone: 'โรงเรือนปิด & โรงเลี้ยงสัตว์', watts: 220, topic: 'smartfarm/dev/fan' },
+      lighting:   { name: 'ระบบไฟส่องสว่าง', zone: 'ทั่วฟาร์ม & โรงเรือน', watts: 150, topic: 'smartfarm/dev/lighting' },
+      feeder:     { name: 'ระบบให้อาหารปลา', zone: 'บ่อปลา Aquaponics', watts: 45, topic: 'smartfarm/dev/feeder' },
+      mist:       { name: 'ระบบพ่นหมอก', zone: 'โรงเรือนผัก & โรงเพาะเห็ด', watts: 160, topic: 'smartfarm/dev/mist' }
+    };
+
+    const state = {
+      zones: JSON.parse(JSON.stringify(DEFAULT_ZONES)),
+      crops: JSON.parse(JSON.stringify(DEFAULT_CROPS)),
+      users: JSON.parse(JSON.stringify(DEFAULT_USERS)),
+      sensors: {
+        temp: 30.8,
+        hum: 64.5,
+        soil: 52.0,
+        light: 42500,
+        ph: 7.0,
+        waterLevel: 76.0,
+        waterTemp: 26.4,
+        rain: 0.0,
+        solarKw: 4.6
+      },
+      devices: {
+        pump: false,
+        irrigation: false,
+        fan: false,
+        lighting: false,
+        feeder: false,
+        mist: false
+      },
+      deviceCounts: { pump: 4, irrigation: 7, fan: 5, lighting: 3, feeder: 6, mist: 4 },
+      thresholds: { soil: 40, temp: 34, hum: 55, water: 25, phMin: 6.2, phMax: 7.8 },
+      schedule: { time: '06:30', duration: 15, freq: 'ทุกวัน', enabled: true },
+      autoMode: true,
+      simRunning: true,
+      simIntervalMs: 3000,
+      alertEnabled: true,
+      isNight: false,
+      showLabels: true,
+      selectedZoneId: null,
+      adminLoggedIn: false,
+      alerts: [],
+      history: {
+        labels: ['10:00', '10:05', '10:10', '10:15', '10:20', '10:25'],
+        temp: [29.5, 30.1, 30.4, 31.0, 30.7, 30.8],
+        hum: [68, 66, 65, 63, 64, 64.5],
+        soil: [56, 55, 54, 53, 52.5, 52],
+        waterLevel: [80, 79, 78, 77.5, 76.8, 76]
+      }
+    };
+
+    // Load persisted user customizations defensively
+    function loadSavedState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed.crops)) state.crops = parsed.crops;
+        if (Array.isArray(parsed.users)) state.users = parsed.users;
+        if (Array.isArray(parsed.zones) && parsed.zones.length > 0) state.zones = parsed.zones;
+        if (parsed.thresholds) Object.assign(state.thresholds, parsed.thresholds);
+        if (parsed.schedule) Object.assign(state.schedule, parsed.schedule);
+      } catch (e) {
+        console.warn('LocalStorage unavailable:', e);
+      }
+    }
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          crops: state.crops,
+          users: state.users,
+          zones: state.zones,
+          thresholds: state.thresholds,
+          schedule: state.schedule
+        }));
+      } catch (e) { /* best effort */ }
+    }
+    loadSavedState();
+
+    /* =====================================================================
+       2. THREE.JS 3D SMART FARM ENGINE
+       ===================================================================== */
+    let scene, camera, renderer, controls, raycaster, mouse;
+    let sunLight, hemiLight, ambientLight;
+    const zoneObjects = {}; // zoneId -> THREE.Group
+    const interactiveMeshes = []; // meshes with userData.zoneId
+    const animatedParts = {
+      anemometer: null,
+      fanBlades: [],
+      fishList: [],
+      sprinklerParticles: null,
+      mistParticles: null,
+      farmLights: [],
+      pumpIndicator: null,
+      tankWaterMesh: null,
+      feederRipples: []
+    };
+    let hoveredZoneId = null;
+    let camTargetLerp = null;
+    const DEFAULT_CAM_POS = { x: 30, y: 26, z: 32 };
+    const DEFAULT_CAM_TARGET = { x: 0, y: 0, z: 0 };
+
+    function init3D() {
+      const container = document.getElementById('three-container');
+      if (typeof THREE === 'undefined') {
+        container.innerHTML = '<div class="empty-state" style="padding-top:120px;">ไม่สามารถโหลดไลบรารี Three.js ได้ในขณะนี้ กรุณาตรวจสอบการเชื่อมต่ออินเทอร์เน็ต</div>';
+        return;
+      }
+
+      scene = new THREE.Scene();
+      scene.background = new THREE.Color(0xcbeafe);
+      scene.fog = new THREE.FogExp2(0xcbeafe, 0.0085);
+
+      const w = container.clientWidth || 800;
+      const h = container.clientHeight || 500;
+      camera = new THREE.PerspectiveCamera(42, w / h, 0.5, 250);
+      camera.position.set(DEFAULT_CAM_POS.x, DEFAULT_CAM_POS.y, DEFAULT_CAM_POS.z);
+
+      try {
+        renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+      } catch (err) {
+        container.innerHTML = '<div class="empty-state" style="padding-top:120px;">เบราว์เซอร์นี้ไม่รองรับ WebGL สำหรับการแสดงผล 3 มิติ</div>';
+        return;
+      }
+      renderer.setSize(w, h);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      container.appendChild(renderer.domElement);
+
+      // OrbitControls
+      if (typeof THREE.OrbitControls !== 'undefined') {
+        controls = new THREE.OrbitControls(camera, renderer.domElement);
+        controls.enableDamping = true;
+        controls.dampingFactor = 0.08;
+        controls.maxPolarAngle = Math.PI / 2.12;
+        controls.minDistance = 12;
+        controls.maxDistance = 78;
+        controls.target.set(0, 0, 0);
+      }
+
+      // GLTFLoader availability check (ready for external .glb/.gltf models)
+      if (typeof THREE.GLTFLoader !== 'undefined') {
+        window.smartFarmGLTFLoader = new THREE.GLTFLoader();
+      }
+
+      // Lighting
+      hemiLight = new THREE.HemisphereLight(0xf0f9ff, 0x4d7c0f, 0.72);
+      scene.add(hemiLight);
+
+      ambientLight = new THREE.AmbientLight(0xffffff, 0.25);
+      scene.add(ambientLight);
+
+      sunLight = new THREE.DirectionalLight(0xfffbeb, 1.05);
+      sunLight.position.set(28, 38, 22);
+      sunLight.castShadow = true;
+      sunLight.shadow.mapSize.width = 2048;
+      sunLight.shadow.mapSize.height = 2048;
+      sunLight.shadow.camera.near = 5;
+      sunLight.shadow.camera.far = 110;
+      const d = 34;
+      sunLight.shadow.camera.left = -d;
+      sunLight.shadow.camera.right = d;
+      sunLight.shadow.camera.top = d;
+      sunLight.shadow.camera.bottom = -d;
+      sunLight.shadow.bias = -0.0005;
+      scene.add(sunLight);
+
+      // Base Farm Terrain (Isometric Diorama Slab)
+      buildTerrain();
+
+      // Build all 15+ Zone Models
+      rebuildAllZones3D();
+
+      // Particle Effects (Sprinklers & Mist)
+      buildParticles();
+
+      // Raycaster for clicks & hover
+      raycaster = new THREE.Raycaster();
+      mouse = new THREE.Vector2();
+      let pointerDownPos = { x: 0, y: 0 };
+
+      renderer.domElement.addEventListener('pointerdown', (e) => {
+        pointerDownPos = { x: e.clientX, y: e.clientY };
+      });
+      renderer.domElement.addEventListener('pointerup', (e) => {
+        const dist = Math.hypot(e.clientX - pointerDownPos.x, e.clientY - pointerDownPos.y);
+        if (dist < 6) handle3DClick(e);
+      });
+      renderer.domElement.addEventListener('pointermove', handle3DHover);
+
+      window.addEventListener('resize', onResize3D);
+      animate3D();
+    }
+
+    function buildTerrain() {
+      // Main lush green grass platform
+      const grassGeo = new THREE.BoxGeometry(54, 1.4, 46);
+      const grassMat = new THREE.MeshStandardMaterial({ color: 0x65a30d, roughness: 0.88 });
+      const grass = new THREE.Mesh(grassGeo, grassMat);
+      grass.position.set(0, -0.7, 0);
+      grass.receiveShadow = true;
+      scene.add(grass);
+
+      // Earth base slab underneath
+      const earthGeo = new THREE.BoxGeometry(53.4, 2.2, 45.4);
+      const earthMat = new THREE.MeshStandardMaterial({ color: 0x78553a, roughness: 0.95 });
+      const earth = new THREE.Mesh(earthGeo, earthMat);
+      earth.position.set(0, -2.5, 0);
+      scene.add(earth);
+
+      // Subtle perimeter wooden fence posts
+      const fenceMat = new THREE.MeshStandardMaterial({ color: 0xb45309, roughness: 0.85 });
+      const railGeoH = new THREE.BoxGeometry(53, 0.14, 0.12);
+      const railGeoV = new THREE.BoxGeometry(0.12, 0.14, 45);
+      [-22.5, 22.5].forEach(z => {
+        const r = new THREE.Mesh(railGeoH, fenceMat);
+        r.position.set(0, 0.55, z);
+        scene.add(r);
+      });
+      [-26.5, 26.5].forEach(x => {
+        const r = new THREE.Mesh(railGeoV, fenceMat);
+        r.position.set(x, 0.55, 0);
+        scene.add(r);
+      });
+
+      // Decorative perimeter trees
+      const treeCoords = [[-24, -19], [-24, -10], [-24, 10], [-24, 19], [24, -18], [24, -8], [24, 10], [24, 19], [-12, -20], [18, -20]];
+      treeCoords.forEach(([tx, tz]) => {
+        const t = createStylizedTree(0x15803d, 1.0 + Math.random() * 0.35);
+        t.position.set(tx, 0, tz);
+        scene.add(t);
+      });
+    }
+
+    function createStylizedTree(colorHex, sc = 1) {
+      const g = new THREE.Group();
+      const trunk = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.18, 0.25, 1.4, 7),
+        new THREE.MeshStandardMaterial({ color: 0x7c4a26, roughness: 0.9 })
+      );
+      trunk.position.y = 0.7;
+      trunk.castShadow = true;
+      g.add(trunk);
+
+      const foliage = new THREE.Mesh(
+        new THREE.DodecahedronGeometry(1.1, 1),
+        new THREE.MeshStandardMaterial({ color: colorHex, roughness: 0.8 })
+      );
+      foliage.position.y = 2.0;
+      foliage.castShadow = true;
+      g.add(foliage);
+      g.scale.setScalar(sc);
+      return g;
+    }
+
+    function tagGroupForZone(group, zoneId) {
+      group.userData.zoneId = zoneId;
+      group.traverse((child) => {
+        if (child.isMesh) {
+          child.userData.zoneId = zoneId;
+          child.castShadow = true;
+          child.receiveShadow = true;
+          interactiveMeshes.push(child);
+        }
+      });
+    }
+
+    function rebuildAllZones3D() {
+      // Clear existing zone objects
+      Object.values(zoneObjects).forEach(obj => scene.remove(obj));
+      Object.keys(zoneObjects).forEach(k => delete zoneObjects[k]);
+      interactiveMeshes.length = 0;
+      animatedParts.fanBlades = [];
+      animatedParts.fishList = [];
+      animatedParts.farmLights = [];
+      animatedParts.anemometer = null;
+      animatedParts.pumpIndicator = null;
+      animatedParts.tankWaterMesh = null;
+
+      const labelsLayer = document.getElementById('labels-layer');
+      labelsLayer.innerHTML = '';
+
+      state.zones.forEach((zone) => {
+        const grp = buildZoneModel(zone);
+        grp.position.set(zone.x, 0, zone.z);
+        grp.scale.setScalar(zone.scale || 1);
+        grp.rotation.y = ((zone.rot || 0) * Math.PI) / 180;
+        tagGroupForZone(grp, zone.id);
+        scene.add(grp);
+        zoneObjects[zone.id] = grp;
+
+        // Create 2D floating label
+        const lbl = document.createElement('div');
+        lbl.className = 'zone-label' + (state.showLabels ? '' : ' hidden');
+        lbl.id = 'lbl-' + zone.id;
+        lbl.textContent = zone.name;
+        lbl.addEventListener('click', (e) => {
+          e.stopPropagation();
+          selectZone(zone.id, true);
+        });
+        labelsLayer.appendChild(lbl);
+      });
+
+      applyLayerVisibility();
+      update3DDeviceVisuals();
+    }
+
+    function buildZoneModel(zone) {
+      const g = new THREE.Group();
+      const k = zone.kind;
+
+      if (k === 'house') {
+        // 1. Farmhouse & Office
+        const base = new THREE.Mesh(new THREE.BoxGeometry(6.4, 0.3, 5.2), new THREE.MeshStandardMaterial({ color: 0xe2e8f0 }));
+        base.position.y = 0.15;
+        g.add(base);
+        const body = new THREE.Mesh(new THREE.BoxGeometry(5.6, 2.8, 4.2), new THREE.MeshStandardMaterial({ color: 0xfefce8, roughness: 0.7 }));
+        body.position.y = 1.7;
+        g.add(body);
+        const roof = new THREE.Mesh(new THREE.ConeGeometry(4.3, 1.8, 4), new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.6 }));
+        roof.position.y = 4.0;
+        roof.rotation.y = Math.PI / 4;
+        g.add(roof);
+        const door = new THREE.Mesh(new THREE.BoxGeometry(1.0, 1.7, 0.15), new THREE.MeshStandardMaterial({ color: 0x78350f }));
+        door.position.set(0, 1.15, 2.12);
+        g.add(door);
+        const winMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 0.25 });
+        [-1.6, 1.6].forEach(wx => {
+          const w = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.9, 0.14), winMat);
+          w.position.set(wx, 1.8, 2.12);
+          g.add(w);
+        });
+        addLampPost(g, 3.4, 2.4);
+      } else if (k === 'vegPlot' || k === 'plot') {
+        // 2. Smart Vegetable Plot
+        const bedMat = new THREE.MeshStandardMaterial({ color: 0x6b4423, roughness: 0.95 });
+        const leafMat = new THREE.MeshStandardMaterial({ color: 0x22c55e, roughness: 0.7 });
+        for (let row = -1; row <= 1; row++) {
+          const bed = new THREE.Mesh(new THREE.BoxGeometry(7.2, 0.35, 1.5), bedMat);
+          bed.position.set(0, 0.18, row * 2.1);
+          g.add(bed);
+          for (let col = -3; col <= 3; col++) {
+            const plant = new THREE.Mesh(new THREE.DodecahedronGeometry(0.36, 0), leafMat);
+            plant.position.set(col * 0.95, 0.52, row * 2.1);
+            g.add(plant);
+          }
+        }
+        // Sprinkler poles
+        const poleMat = new THREE.MeshStandardMaterial({ color: 0x64748b, metalness: 0.5 });
+        [-2.2, 2.2].forEach(px => {
+          const p = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 1.2, 6), poleMat);
+          p.position.set(px, 0.6, 0);
+          g.add(p);
+        });
+      } else if (k === 'greenhouse') {
+        // 3. Closed Greenhouse
+        const floor = new THREE.Mesh(new THREE.BoxGeometry(8.2, 0.25, 5.6), new THREE.MeshStandardMaterial({ color: 0xd1d5db }));
+        floor.position.y = 0.12;
+        g.add(floor);
+        // Interior plant rows
+        const plantMat = new THREE.MeshStandardMaterial({ color: 0x16a34a });
+        [-1.3, 0, 1.3].forEach(rz => {
+          const r = new THREE.Mesh(new THREE.BoxGeometry(6.8, 0.55, 0.7), plantMat);
+          r.position.set(0, 0.52, rz);
+          g.add(r);
+        });
+        // Glass walls
+        const glassMat = new THREE.MeshStandardMaterial({ color: 0xe0f2fe, transparent: true, opacity: 0.42, roughness: 0.15, metalness: 0.1 });
+        const walls = new THREE.Mesh(new THREE.BoxGeometry(7.8, 2.6, 5.2), glassMat);
+        walls.position.y = 1.55;
+        g.add(walls);
+        const roof = new THREE.Mesh(new THREE.CylinderGeometry(2.6, 2.6, 7.8, 12, 1, false, 0, Math.PI), glassMat);
+        roof.rotation.z = Math.PI / 2;
+        roof.rotation.y = Math.PI / 2;
+        roof.position.y = 2.85;
+        g.add(roof);
+        // Exhaust fan on side
+        const fanFrame = new THREE.Mesh(new THREE.BoxGeometry(0.3, 1.1, 1.1), new THREE.MeshStandardMaterial({ color: 0x334155 }));
+        fanFrame.position.set(3.95, 1.7, 0);
+        g.add(fanFrame);
+        const bladeGrp = new THREE.Group();
+        bladeGrp.position.set(4.12, 1.7, 0);
+        const bladeMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8 });
+        const b1 = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.85, 0.16), bladeMat);
+        const b2 = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.16, 0.85), bladeMat);
+        bladeGrp.add(b1, b2);
+        g.add(bladeGrp);
+        animatedParts.fanBlades.push(bladeGrp);
+        // Interior grow light
+        const glight = new THREE.PointLight(0xe879f9, 0, 9);
+        glight.position.set(0, 2.6, 0);
+        g.add(glight);
+        animatedParts.farmLights.push(glight);
+      } else if (k === 'riceField') {
+        // 4. Rice Paddy Field
+        const rim = new THREE.Mesh(new THREE.BoxGeometry(9.0, 0.35, 7.6), new THREE.MeshStandardMaterial({ color: 0x854d0e }));
+        rim.position.y = 0.18;
+        g.add(rim);
+        const water = new THREE.Mesh(new THREE.BoxGeometry(8.2, 0.25, 6.8), new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.2, metalness: 0.2, transparent: true, opacity: 0.82 }));
+        water.position.y = 0.3;
+        g.add(water);
+        const stalkMat = new THREE.MeshStandardMaterial({ color: 0x84cc16 });
+        for (let ix = -3.4; ix <= 3.4; ix += 1.1) {
+          for (let iz = -2.6; iz <= 2.6; iz += 1.05) {
+            const clump = new THREE.Mesh(new THREE.ConeGeometry(0.28, 0.95, 5), stalkMat);
+            clump.position.set(ix, 0.78, iz);
+            g.add(clump);
+          }
+        }
+      } else if (k === 'orchard') {
+        // 5. Fruit Orchard
+        const ground = new THREE.Mesh(new THREE.BoxGeometry(9.0, 0.12, 8.0), new THREE.MeshStandardMaterial({ color: 0x4d7c0f }));
+        ground.position.y = 0.06;
+        g.add(ground);
+        const fruitMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b });
+        const positions = [[-2.6, -2.2], [0, -2.2], [2.6, -2.2], [-2.6, 1.8], [0, 1.8], [2.6, 1.8]];
+        positions.forEach(([ox, oz]) => {
+          const tr = createStylizedTree(0x16a34a, 0.95);
+          tr.position.set(ox, 0, oz);
+          for (let f = 0; f < 3; f++) {
+            const fr = new THREE.Mesh(new THREE.SphereGeometry(0.16, 6, 6), fruitMat);
+            fr.position.set(Math.cos(f * 2.1) * 0.75, 1.8 + (f % 2) * 0.35, Math.sin(f * 2.1) * 0.75);
+            tr.add(fr);
+          }
+          g.add(tr);
+        });
+      } else if (k === 'mushroom') {
+        // 6. Mushroom House
+        const base = new THREE.Mesh(new THREE.BoxGeometry(5.2, 0.25, 4.4), new THREE.MeshStandardMaterial({ color: 0x94a3b8 }));
+        base.position.y = 0.12;
+        g.add(base);
+        const dome = new THREE.Mesh(new THREE.CylinderGeometry(2.0, 2.0, 4.8, 12, 1, false, 0, Math.PI), new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.85 }));
+        dome.rotation.z = Math.PI / 2;
+        dome.rotation.y = Math.PI / 2;
+        dome.position.y = 0.25;
+        g.add(dome);
+        const cap = new THREE.Mesh(new THREE.SphereGeometry(0.55, 10, 8, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0xfef3c7 }));
+        cap.position.set(0, 2.45, 0);
+        g.add(cap);
+      } else if (k === 'aquaponics') {
+        // 7. Aquaponics Fish Pond
+        const wall = new THREE.Mesh(new THREE.BoxGeometry(7.2, 0.7, 5.4), new THREE.MeshStandardMaterial({ color: 0x64748b }));
+        wall.position.y = 0.35;
+        g.add(wall);
+        const pond = new THREE.Mesh(new THREE.BoxGeometry(6.5, 0.55, 4.7), new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.15, transparent: true, opacity: 0.88 }));
+        pond.position.y = 0.45;
+        g.add(pond);
+        // Floating hydroponic rafts
+        const raftMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc });
+        const greensMat = new THREE.MeshStandardMaterial({ color: 0x4ade80 });
+        [-1.8, 1.8].forEach(rx => {
+          const raft = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.12, 3.6), raftMat);
+          raft.position.set(rx, 0.76, 0);
+          g.add(raft);
+          for (let iz = -1.2; iz <= 1.2; iz += 0.8) {
+            const p = new THREE.Mesh(new THREE.SphereGeometry(0.24, 6, 6), greensMat);
+            p.position.set(rx, 0.96, iz);
+            g.add(p);
+          }
+        });
+        // Swimming fish
+        const fishMat = new THREE.MeshStandardMaterial({ color: 0xf97316 });
+        for (let i = 0; i < 4; i++) {
+          const fish = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.45, 5), fishMat);
+          fish.rotation.x = Math.PI / 2;
+          fish.position.set(0, 0.65, -1.2 + i * 0.8);
+          fish.userData.phase = i * 1.5;
+          g.add(fish);
+          animatedParts.fishList.push(fish);
+        }
+      } else if (k === 'reservoir') {
+        // 8. Water Reservoir & Plumbing
+        const bank = new THREE.Mesh(new THREE.CylinderGeometry(4.2, 4.6, 0.5, 16), new THREE.MeshStandardMaterial({ color: 0x9ca3af }));
+        bank.position.y = 0.25;
+        g.add(bank);
+        const water = new THREE.Mesh(new THREE.CylinderGeometry(3.7, 3.7, 0.45, 16), new THREE.MeshStandardMaterial({ color: 0x0ea5e9, roughness: 0.15 }));
+        water.position.y = 0.35;
+        g.add(water);
+        const pipe = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 3.8, 8), new THREE.MeshStandardMaterial({ color: 0x0369a1 }));
+        pipe.rotation.z = Math.PI / 2;
+        pipe.position.set(4.0, 0.5, 0);
+        g.add(pipe);
+      } else if (k === 'solar') {
+        // 9. Solar Panel Array
+        const frameMat = new THREE.MeshStandardMaterial({ color: 0x475569, metalness: 0.5 });
+        const panelMat = new THREE.MeshStandardMaterial({ color: 0x1d4ed8, metalness: 0.6, roughness: 0.2 });
+        for (let i = -2; i <= 2; i++) {
+          const stand = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 1.3, 6), frameMat);
+          stand.position.set(i * 1.7, 0.65, 0);
+          g.add(stand);
+          const panel = new THREE.Mesh(new THREE.BoxGeometry(1.45, 0.1, 2.2), panelMat);
+          panel.position.set(i * 1.7, 1.35, 0);
+          panel.rotation.x = 0.42;
+          g.add(panel);
+        }
+      } else if (k === 'weather') {
+        // 10. Weather Station
+        const base = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.3, 1.6), new THREE.MeshStandardMaterial({ color: 0xcbd5e1 }));
+        base.position.y = 0.15;
+        g.add(base);
+        const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.14, 4.4, 8), new THREE.MeshStandardMaterial({ color: 0xf8fafc, metalness: 0.4 }));
+        mast.position.y = 2.3;
+        g.add(mast);
+        const box = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.7, 0.45), new THREE.MeshStandardMaterial({ color: 0x0284c7 }));
+        box.position.set(0.3, 2.2, 0);
+        g.add(box);
+        const spin = new THREE.Group();
+        spin.position.set(0, 4.55, 0);
+        const arm = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.08, 0.08), new THREE.MeshStandardMaterial({ color: 0x334155 }));
+        const c1 = new THREE.Mesh(new THREE.SphereGeometry(0.16, 6, 6), new THREE.MeshStandardMaterial({ color: 0xef4444 }));
+        c1.position.x = 0.7;
+        const c2 = c1.clone();
+        c2.position.x = -0.7;
+        spin.add(arm, c1, c2);
+        g.add(spin);
+        animatedParts.anemometer = spin;
+      } else if (k === 'tank') {
+        // 11. Water Pump & Storage Tank
+        const legMat = new THREE.MeshStandardMaterial({ color: 0x475569, metalness: 0.5 });
+        [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([lx, lz]) => {
+          const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 2.4, 6), legMat);
+          leg.position.set(lx, 1.2, lz);
+          g.add(leg);
+        });
+        const tankShell = new THREE.Mesh(
+          new THREE.CylinderGeometry(1.45, 1.45, 2.6, 16),
+          new THREE.MeshStandardMaterial({ color: 0xe2e8f0, transparent: true, opacity: 0.55, roughness: 0.3 })
+        );
+        tankShell.position.y = 3.6;
+        g.add(tankShell);
+        const waterFill = new THREE.Mesh(
+          new THREE.CylinderGeometry(1.3, 1.3, 2.3, 16),
+          new THREE.MeshStandardMaterial({ color: 0x0ea5e9 })
+        );
+        waterFill.position.y = 3.5;
+        g.add(waterFill);
+        animatedParts.tankWaterMesh = waterFill;
+        // Pump motor
+        const pump = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.8, 0.9), new THREE.MeshStandardMaterial({ color: 0x0f766e }));
+        pump.position.set(2.0, 0.4, 0);
+        g.add(pump);
+        const led = new THREE.Mesh(new THREE.SphereGeometry(0.18, 8, 8), new THREE.MeshStandardMaterial({ color: 0x94a3b8, emissive: 0x000000 }));
+        led.position.set(2.0, 0.95, 0);
+        g.add(led);
+        animatedParts.pumpIndicator = led;
+      } else if (k === 'warehouse') {
+        // 12. Equipment Warehouse
+        const body = new THREE.Mesh(new THREE.BoxGeometry(6.2, 2.8, 4.4), new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.7 }));
+        body.position.y = 1.4;
+        g.add(body);
+        const roof = new THREE.Mesh(new THREE.BoxGeometry(6.6, 0.35, 4.8), new THREE.MeshStandardMaterial({ color: 0x334155 }));
+        roof.position.y = 2.95;
+        g.add(roof);
+        const door = new THREE.Mesh(new THREE.BoxGeometry(2.4, 2.0, 0.15), new THREE.MeshStandardMaterial({ color: 0x475569 }));
+        door.position.set(0, 1.0, 2.22);
+        g.add(door);
+      } else if (k === 'barn') {
+        // 13. Livestock Barn
+        const body = new THREE.Mesh(new THREE.BoxGeometry(5.6, 2.6, 4.2), new THREE.MeshStandardMaterial({ color: 0xb91c1c, roughness: 0.8 }));
+        body.position.y = 1.3;
+        g.add(body);
+        const roof = new THREE.Mesh(new THREE.ConeGeometry(4.0, 1.6, 4), new THREE.MeshStandardMaterial({ color: 0x451a03 }));
+        roof.position.y = 3.4;
+        roof.rotation.y = Math.PI / 4;
+        g.add(roof);
+        // Paddock animals (stylized cows/sheep)
+        const animalMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc });
+        [[-1.6, 3.0], [0.4, 3.4], [1.8, 2.8]].forEach(([ax, az]) => {
+          const a = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.55, 0.45), animalMat);
+          a.position.set(ax, 0.45, az);
+          g.add(a);
+        });
+      } else if (k === 'roads') {
+        // 14. Farm Roads & Pathways
+        const roadMat = new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.9 });
+        const mainH = new THREE.Mesh(new THREE.BoxGeometry(44, 0.08, 2.2), roadMat);
+        mainH.position.set(0, 0.04, -5.5);
+        g.add(mainH);
+        const mainH2 = new THREE.Mesh(new THREE.BoxGeometry(44, 0.08, 2.0), roadMat);
+        mainH2.position.set(0, 0.04, 8.8);
+        g.add(mainH2);
+        const mainV = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.08, 34), roadMat);
+        mainV.position.set(-9.5, 0.04, 0);
+        g.add(mainV);
+        const mainV2 = new THREE.Mesh(new THREE.BoxGeometry(2.0, 0.08, 34), roadMat);
+        mainV2.position.set(7.8, 0.04, 0);
+        g.add(mainV2);
+        // Street lamps
+        [[-9.5, -5.5], [7.8, -5.5], [-9.5, 8.8], [7.8, 8.8]].forEach(([lx, lz]) => {
+          addLampPost(g, lx + 1.3, lz + 1.3);
+        });
+      } else {
+        // 15. Smart Farm Control Station (and generic cabin)
+        const body = new THREE.Mesh(new THREE.BoxGeometry(3.6, 2.4, 3.2), new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.5 }));
+        body.position.y = 1.2;
+        g.add(body);
+        const stripe = new THREE.Mesh(new THREE.BoxGeometry(3.68, 0.4, 3.28), new THREE.MeshStandardMaterial({ color: 0x15803d }));
+        stripe.position.y = 2.1;
+        g.add(stripe);
+        const ant = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.08, 2.6, 6), new THREE.MeshStandardMaterial({ color: 0x334155 }));
+        ant.position.set(0.8, 3.5, 0);
+        g.add(ant);
+        const dish = new THREE.Mesh(new THREE.SphereGeometry(0.35, 8, 8), new THREE.MeshStandardMaterial({ color: 0x22c55e, emissive: 0x16a34a, emissiveIntensity: 0.6 }));
+        dish.position.set(0.8, 4.8, 0);
+        g.add(dish);
+      }
+
+      return g;
+    }
+
+    function addLampPost(parent, x, z) {
+      const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.08, 2.8, 6), new THREE.MeshStandardMaterial({ color: 0x334155 }));
+      pole.position.set(x, 1.4, z);
+      parent.add(pole);
+      const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.18, 8, 8), new THREE.MeshStandardMaterial({ color: 0xfef08a, emissive: 0xfacc15, emissiveIntensity: 0.2 }));
+      bulb.position.set(x, 2.85, z);
+      parent.add(bulb);
+      const pt = new THREE.PointLight(0xfef08a, 0, 12);
+      pt.position.set(x, 2.8, z);
+      parent.add(pt);
+      animatedParts.farmLights.push(pt);
+    }
+
+    function buildParticles() {
+      // Water Sprinkler Droplets over Vegetable Plot (-3, -11)
+      const count = 180;
+      const positions = new Float32Array(count * 3);
+      for (let i = 0; i < count; i++) {
+        positions[i * 3] = -3 + (Math.random() - 0.5) * 6.5;
+        positions[i * 3 + 1] = 0.8 + Math.random() * 2.2;
+        positions[i * 3 + 2] = -11 + (Math.random() - 0.5) * 5.0;
+      }
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+      const mat = new THREE.PointsMaterial({ color: 0x38bdf8, size: 0.22, transparent: true, opacity: 0.85 });
+      const pts = new THREE.Points(geo, mat);
+      pts.visible = false;
+      scene.add(pts);
+      animatedParts.sprinklerParticles = pts;
+
+      // Mist Particles over Greenhouse (11, -11) & Mushroom House (14, 14)
+      const mCount = 160;
+      const mPos = new Float32Array(mCount * 3);
+      for (let i = 0; i < mCount; i++) {
+        const inGH = i < 100;
+        const cx = inGH ? 11 : 14;
+        const cz = inGH ? -11 : 14;
+        mPos[i * 3] = cx + (Math.random() - 0.5) * 6.0;
+        mPos[i * 3 + 1] = 1.0 + Math.random() * 2.4;
+        mPos[i * 3 + 2] = cz + (Math.random() - 0.5) * 4.2;
+      }
+      const mGeo = new THREE.BufferGeometry();
+      mGeo.setAttribute('position', new THREE.BufferAttribute(mPos, 3));
+      const mMat = new THREE.PointsMaterial({ color: 0xffffff, size: 0.42, transparent: true, opacity: 0.55 });
+      const mPts = new THREE.Points(mGeo, mMat);
+      mPts.visible = false;
+      scene.add(mPts);
+      animatedParts.mistParticles = mPts;
+    }
+
+    function update3DDeviceVisuals() {
+      if (!scene) return;
+      if (animatedParts.sprinklerParticles) {
+        animatedParts.sprinklerParticles.visible = state.devices.irrigation;
+      }
+      if (animatedParts.mistParticles) {
+        animatedParts.mistParticles.visible = state.devices.mist;
+      }
+      if (animatedParts.pumpIndicator) {
+        const mat = animatedParts.pumpIndicator.material;
+        mat.color.setHex(state.devices.pump ? 0x22c55e : 0x94a3b8);
+        mat.emissive.setHex(state.devices.pump ? 0x16a34a : 0x000000);
+        mat.emissiveIntensity = state.devices.pump ? 0.9 : 0;
+      }
+      animatedParts.farmLights.forEach((lt) => {
+        lt.intensity = state.devices.lighting ? (state.isNight ? 2.2 : 0.9) : 0;
+      });
+      if (animatedParts.tankWaterMesh) {
+        const ratio = Math.max(0.1, Math.min(1, state.sensors.waterLevel / 100));
+        animatedParts.tankWaterMesh.scale.y = ratio;
+        animatedParts.tankWaterMesh.position.y = 2.35 + ratio * 1.15;
+      }
+    }
+
+    function setDayNight(night) {
+      state.isNight = night;
+      if (!scene) return;
+      const bgHex = night ? 0x0f172a : 0xcbeafe;
+      scene.background = new THREE.Color(bgHex);
+      scene.fog = new THREE.FogExp2(bgHex, 0.0085);
+      sunLight.intensity = night ? 0.25 : 1.05;
+      hemiLight.intensity = night ? 0.22 : 0.72;
+      document.getElementById('btn-day-night').textContent = night ? '🌙 กลางคืน' : '☀️ กลางวัน';
+      update3DDeviceVisuals();
+    }
+
+    function handle3DClick(event) {
+      if (!renderer || !camera) return;
+      const rect = renderer.domElement.getBoundingClientRect();
+      mouse.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
+      mouse.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
+      raycaster.setFromCamera(mouse, camera);
+      const visibleMeshes = interactiveMeshes.filter(m => {
+        let p = m;
+        while (p) { if (!p.visible) return false; p = p.parent; }
+        return true;
+      });
+      const hits = raycaster.intersectObjects(visibleMeshes, false);
+      if (hits.length > 0) {
+        const zid = hits[0].object.userData.zoneId;
+        if (zid) selectZone(zid, false);
+      }
+    }
+
+    function handle3DHover(event) {
+      if (!renderer || !camera) return;
+      const rect = renderer.domElement.getBoundingClientRect();
+      mouse.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
+      mouse.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
+      raycaster.setFromCamera(mouse, camera);
+      const hits = raycaster.intersectObjects(interactiveMeshes, false);
+      const hitId = hits.length > 0 ? hits[0].object.userData.zoneId : null;
+      if (hitId !== hoveredZoneId) {
+        hoveredZoneId = hitId;
+        renderer.domElement.style.cursor = hitId ? 'pointer' : 'grab';
+      }
+    }
+
+    function flyCameraTo(x, z) {
+      if (!camera || !controls) return;
+      camTargetLerp = {
+        pos: new THREE.Vector3(x + 14, 15, z + 15),
+        target: new THREE.Vector3(x, 1, z),
+        t: 0
+      };
+    }
+
+    function resetCamera() {
+      if (!camera || !controls) return;
+      camTargetLerp = {
+        pos: new THREE.Vector3(DEFAULT_CAM_POS.x, DEFAULT_CAM_POS.y, DEFAULT_CAM_POS.z),
+        target: new THREE.Vector3(DEFAULT_CAM_TARGET.x, DEFAULT_CAM_TARGET.y, DEFAULT_CAM_TARGET.z),
+        t: 0
+      };
+    }
+
+    function onResize3D() {
+      const container = document.getElementById('three-container');
+      if (!container || !renderer || !camera) return;
+      const w = container.clientWidth;
+      const h = container.clientHeight;
+      if (w === 0 || h === 0) return;
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      renderer.setSize(w, h);
+    }
+
+    function updateProjectedLabels() {
+      if (!state.showLabels || !camera || !renderer) return;
+      const container = document.getElementById('three-container');
+      const w = container.clientWidth;
+      const h = container.clientHeight;
+      const v = new THREE.Vector3();
+
+      state.zones.forEach((zone) => {
+        const lbl = document.getElementById('lbl-' + zone.id);
+        const obj = zoneObjects[zone.id];
+        if (!lbl || !obj) return;
+        if (!obj.visible) { lbl.style.display = 'none'; return; }
+        v.set(zone.x, zone.kind === 'roads' ? 1.2 : 4.2 * (zone.scale || 1), zone.z);
+        v.project(camera);
+        if (v.z > 1) { lbl.style.display = 'none'; return; }
+        const sx = (v.x * 0.5 + 0.5) * w;
+        const sy = (-v.y * 0.5 + 0.5) * h;
+        lbl.style.display = 'block';
+        lbl.style.left = sx + 'px';
+        lbl.style.top = sy + 'px';
+      });
+    }
+
+    function animate3D() {
+      requestAnimationFrame(animate3D);
+      if (!renderer || !scene || !camera) return;
+
+      const t = performance.now() * 0.001;
+
+      // Smooth camera transition
+      if (camTargetLerp && controls) {
+        camera.position.lerp(camTargetLerp.pos, 0.08);
+        controls.target.lerp(camTargetLerp.target, 0.08);
+        camTargetLerp.t += 0.08;
+        if (camTargetLerp.t >= 1.5 || camera.position.distanceTo(camTargetLerp.pos) < 0.25) {
+          camTargetLerp = null;
+        }
+      }
+
+      if (controls) controls.update();
+
+      // Animate weather station anemometer
+      if (animatedParts.anemometer) {
+        animatedParts.anemometer.rotation.y += 0.05;
+      }
+
+      // Animate greenhouse fan when ON
+      if (state.devices.fan) {
+        animatedParts.fanBlades.forEach(b => { b.rotation.x += 0.28; });
+      }
+
+      // Animate swimming fish in Aquaponics pond
+      animatedParts.fishList.forEach((f, idx) => {
+        const speed = state.devices.feeder ? 2.8 : 1.1;
+        const ang = t * speed + f.userData.phase;
+        f.position.x = Math.sin(ang) * 0.65;
+        f.position.z = Math.cos(ang * 0.8) * 1.4;
+        f.rotation.z = Math.sin(ang) * 0.4;
+      });
+
+      // Animate sprinkler droplets
+      if (animatedParts.sprinklerParticles && animatedParts.sprinklerParticles.visible) {
+        const pos = animatedParts.sprinklerParticles.geometry.attributes.position;
+        for (let i = 0; i < pos.count; i++) {
+          let y = pos.getY(i) - 0.06;
+          if (y < 0.3) y = 2.6 + Math.random() * 0.6;
+          pos.setY(i, y);
+        }
+        pos.needsUpdate = true;
+      }
+
+      // Animate mist particles
+      if (animatedParts.mistParticles && animatedParts.mistParticles.visible) {
+        const pos = animatedParts.mistParticles.geometry.attributes.position;
+        for (let i = 0; i < pos.count; i++) {
+          let y = pos.getY(i) + 0.015;
+          if (y > 3.6) y = 0.9;
+          pos.setY(i, y);
+        }
+        pos.needsUpdate = true;
+      }
+
+      renderer.render(scene, camera);
+      updateProjectedLabels();
+    }
+
+    /* =====================================================================
+       3. ZONE POPUP & SVG ILLUSTRATIONS
+       ===================================================================== */
+    function getZoneSVG(kind) {
+      const svgs = {
+        greenhouse: `<svg viewBox="0 0 240 90" width="220" height="84"><rect width="240" height="90" fill="#ecfdf5" rx="6"/><path d="M40 75 L40 35 Q120 5 200 35 L200 75 Z" fill="#bae6fd" fill-opacity="0.65" stroke="#0284c7" stroke-width="2"/><line x1="80" y1="22" x2="80" y2="75" stroke="#0284c7" stroke-width="1.5"/><line x1="120" y1="15" x2="120" y2="75" stroke="#0284c7" stroke-width="1.5"/><line x1="160" y1="22" x2="160" y2="75" stroke="#0284c7" stroke-width="1.5"/><rect x="55" y="60" width="130" height="12" rx="4" fill="#16a34a"/></svg>`,
+        aquaponics: `<svg viewBox="0 0 240 90" width="220" height="84"><rect width="240" height="90" fill="#e0f2fe" rx="6"/><rect x="30" y="38" width="180" height="40" rx="8" fill="#0284c7"/><rect x="50" y="30" width="50" height="10" rx="3" fill="#fff"/><circle cx="65" cy="24" r="7" fill="#22c55e"/><circle cx="85" cy="24" r="7" fill="#16a34a"/><ellipse cx="145" cy="58" rx="14" ry="7" fill="#fb923c"/><polygon points="159,58 170,51 170,65" fill="#f97316"/></svg>`,
+        solar: `<svg viewBox="0 0 240 90" width="220" height="84"><rect width="240" height="90" fill="#fefce8" rx="6"/><circle cx="195" cy="24" r="14" fill="#facc15"/><polygon points="45,65 75,28 165,28 135,65" fill="#1d4ed8" stroke="#1e3a8a" stroke-width="2"/><line x1="75" y1="28" x2="135" y2="65" stroke="#93c5fd" stroke-width="1"/><line x1="105" y1="28" x2="105" y2="65" stroke="#93c5fd" stroke-width="1"/><rect x="98" y="65" width="14" height="15" fill="#475569"/></svg>`,
+        default: `<svg viewBox="0 0 240 90" width="220" height="84"><rect width="240" height="90" fill="#f0fdf4" rx="6"/><rect x="0" y="66" width="240" height="24" fill="#86efac"/><rect x="75" y="34" width="90" height="36" rx="4" fill="#15803d"/><polygon points="65,36 120,12 175,36" fill="#166534"/><rect x="110" y="48" width="20" height="22" fill="#fef3c7"/><circle cx="42" cy="50" r="14" fill="#22c55e"/><rect x="39" y="58" width="6" height="12" fill="#78350f"/></svg>`
+      };
+      return svgs[kind] || svgs.default;
+    }
+
+    const METRIC_INFO = {
+      temp: { label: 'อุณหภูมิอากาศ', unit: '°C', fmt: v => v.toFixed(1) },
+      hum: { label: 'ความชื้นอากาศ', unit: '%', fmt: v => v.toFixed(1) },
+      soil: { label: 'ความชื้นในดิน', unit: '%', fmt: v => v.toFixed(1) },
+      light: { label: 'ความเข้มแสง', unit: 'Lux', fmt: v => Math.round(v).toLocaleString('th-TH') },
+      ph: { label: 'ค่า pH น้ำ', unit: 'pH', fmt: v => v.toFixed(2) },
+      waterLevel: { label: 'ระดับน้ำในถัง', unit: '%', fmt: v => v.toFixed(0) },
+      waterTemp: { label: 'อุณหภูมิน้ำ', unit: '°C', fmt: v => v.toFixed(1) },
+      rain: { label: 'ปริมาณน้ำฝน', unit: 'mm/h', fmt: v => v.toFixed(1) },
+      solarKw: { label: 'กำลังผลิตโซลาร์', unit: 'kW', fmt: v => v.toFixed(2) }
+    };
+
+    function selectZone(zoneId, shouldFly = false) {
+      const zone = state.zones.find(z => z.id === zoneId);
+      if (!zone) return;
+      state.selectedZoneId = zoneId;
+      document.getElementById('sb-selected').textContent = 'โซนที่เลือก: ' + zone.name;
+      if (shouldFly) flyCameraTo(zone.x, zone.z);
+      renderZonePopup();
+      document.getElementById('zone-popup').classList.add('open');
+    }
+
+    function renderZonePopup() {
+      const zone = state.zones.find(z => z.id === state.selectedZoneId);
+      if (!zone) return;
+      document.getElementById('popup-name').textContent = zone.name;
+      document.getElementById('popup-type').textContent = zone.type + ' • รหัส ' + zone.id.toUpperCase();
+      document.getElementById('popup-desc').textContent = zone.desc;
+      document.getElementById('popup-illus').innerHTML = getZoneSVG(zone.kind);
+
+      const metricsEl = document.getElementById('popup-metrics');
+      metricsEl.innerHTML = (zone.metrics || ['temp', 'hum']).map(mk => {
+        const info = METRIC_INFO[mk];
+        if (!info) return '';
+        return `<div class="popup-metric">
+          <div class="popup-metric-k">${info.label}</div>
+          <div class="popup-metric-v">${info.fmt(state.sensors[mk])} <span style="font-size:11px;font-weight:500;color:var(--muted);">${info.unit}</span></div>
+        </div>`;
+      }).join('');
+
+      const devEl = document.getElementById('popup-devices');
+      if (!zone.devices || zone.devices.length === 0) {
+        devEl.innerHTML = '<div style="font-size:12px;color:var(--muted);">ไม่มีอุปกรณ์สั่งงานโดยตรง (โซนตรวจวัดข้อมูล)</div>';
+      } else {
+        devEl.innerHTML = zone.devices.map(dk => {
+          const isOn = state.devices[dk];
+          return `<div style="display:flex;justify-content:space-between;align-items:center;padding:5px 8px;border:1px solid var(--border);border-radius:6px;margin-bottom:4px;font-size:12px;">
+            <span>${DEVICE_META[dk].name}</span>
+            <button class="btn btn-sm ${isOn ? 'btn-primary' : ''}" onclick="toggleDevice('${dk}')">${isOn ? 'ON • เปิดอยู่' : 'OFF • ปิดอยู่'}</button>
+          </div>`;
+        }).join('');
+      }
+
+      const relatedCrops = state.crops.filter(c => c.zoneId === zone.id);
+      const cropEl = document.getElementById('popup-crop-info');
+      if (relatedCrops.length > 0) {
+        cropEl.innerHTML = '<div style="font-size:12px;font-weight:700;margin-bottom:4px;">🌱 พืชที่ปลูกในโซนนี้</div>' +
+          relatedCrops.map(c => `<div style="font-size:12px;background:#f0fdf4;border:1px solid #bbf7d0;padding:6px 8px;border-radius:6px;margin-bottom:4px;">
+            <strong>${c.plant}</strong> (${c.name})<br/>โตแล้ว ${c.growth}% • เก็บเกี่ยว ${c.harvest}
+          </div>`).join('');
+      } else {
+        cropEl.innerHTML = '';
+      }
+    }
+
+    /* =====================================================================
+       4. IOT SIMULATION ENGINE & ALERTS
+       ===================================================================== */
+    let simTimer = null;
+
+    function startSimulationLoop() {
+      if (simTimer) clearInterval(simTimer);
+      simTimer = setInterval(() => {
+        if (state.simRunning) stepSimulation();
+      }, state.simIntervalMs);
+    }
+
+    function stepSimulation() {
+      const s = state.sensors;
+      const d = state.devices;
+
+      // Realistic drift + response to active devices
+      const tempDelta = (Math.random() - 0.48) * 0.6 - (d.fan ? 0.45 : 0) - (d.mist ? 0.35 : 0) - (state.isNight ? 0.2 : 0);
+      s.temp = clamp(s.temp + tempDelta, 21, 41);
+
+      const humDelta = (Math.random() - 0.5) * 1.4 + (d.mist ? 1.8 : 0) - (d.fan ? 0.6 : 0);
+      s.hum = clamp(s.hum + humDelta, 35, 95);
+
+      const soilDelta = (Math.random() - 0.55) * 1.2 + (d.irrigation ? 2.4 : 0) + (s.rain > 0 ? 1.0 : 0);
+      s.soil = clamp(s.soil + soilDelta, 18, 92);
+
+      const targetLight = state.isNight ? (d.lighting ? 4500 : 120) : 44000;
+      s.light = clamp(s.light + (targetLight - s.light) * 0.25 + (Math.random() - 0.5) * 1800, 50, 85000);
+
+      s.ph = clamp(s.ph + (Math.random() - 0.5) * 0.08, 5.5, 8.4);
+
+      const waterDelta = (d.pump ? 1.8 : 0) - (d.irrigation ? 1.1 : 0) - (d.mist ? 0.4 : 0) - 0.1;
+      s.waterLevel = clamp(s.waterLevel + waterDelta, 8, 100);
+
+      s.waterTemp = clamp(s.waterTemp + (Math.random() - 0.5) * 0.3, 21, 33);
+      s.rain = Math.random() < 0.08 ? +(Math.random() * 4.5).toFixed(1) : Math.max(0, +(s.rain - 0.8).toFixed(1));
+      s.solarKw = state.isNight ? 0.0 : clamp(4.8 * (s.light / 50000) + (Math.random() - 0.5) * 0.25, 0.2, 6.0);
+
+      // Auto Threshold Actions
+      if (state.autoMode) {
+        if (s.soil < state.thresholds.soil && !d.irrigation) {
+          setDevice('irrigation', true, 'อัตโนมัติ: ความชื้นดินต่ำกว่าเกณฑ์');
+        } else if (s.soil > state.thresholds.soil + 20 && d.irrigation) {
+          setDevice('irrigation', false, 'อัตโนมัติ: ความชื้นดินเพียงพอแล้ว');
+        }
+        if (s.temp > state.thresholds.temp && !d.fan) {
+          setDevice('fan', true, 'อัตโนมัติ: อุณหภูมิสูงกว่าเกณฑ์');
+        }
+        if (s.hum < state.thresholds.hum && !d.mist) {
+          setDevice('mist', true, 'อัตโนมัติ: ความชื้นอากาศต่ำกว่าเกณฑ์');
+        }
+      }
+
+      // Check Alerts
+      if (state.alertEnabled) checkAlerts();
+
+      // Append History
+      const nowStr = new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      state.history.labels.push(nowStr);
+      state.history.temp.push(+s.temp.toFixed(1));
+      state.history.hum.push(+s.hum.toFixed(1));
+      state.history.soil.push(+s.soil.toFixed(1));
+      state.history.waterLevel.push(+s.waterLevel.toFixed(0));
+      if (state.history.labels.length > 14) {
+        state.history.labels.shift();
+        state.history.temp.shift();
+        state.history.hum.shift();
+        state.history.soil.shift();
+        state.history.waterLevel.shift();
+      }
+
+      updateAllUI();
+    }
+
+    function checkAlerts() {
+      const s = state.sensors;
+      const th = state.thresholds;
+      const now = new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' });
+      const pushAlert = (msg, level) => {
+        if (state.alerts.length > 0 && state.alerts[0].msg === msg) return;
+        state.alerts.unshift({ time: now, msg, level });
+        if (state.alerts.length > 12) state.alerts.pop();
+      };
+      if (s.temp > th.temp) pushAlert(`อุณหภูมิสูงเกินเกณฑ์ (${s.temp.toFixed(1)}°C > ${th.temp}°C)`, 'danger');
+      if (s.soil < th.soil) pushAlert(`ความชื้นดินต่ำ (${s.soil.toFixed(1)}% < ${th.soil}%)`, 'warn');
+      if (s.waterLevel < th.water) pushAlert(`ระดับน้ำในถังใกล้หมด (${s.waterLevel.toFixed(0)}% < ${th.water}%)`, 'danger');
+      if (s.ph < th.phMin || s.ph > th.phMax) pushAlert(`ค่า pH น้ำผิดปกติ (${s.ph.toFixed(2)})`, 'warn');
+    }
+
+    function clamp(v, min, max) { return Math.max(min, Math.min(max, v)); }
+
+    function toggleDevice(key) {
+      setDevice(key, !state.devices[key]);
+    }
+    function setDevice(key, val) {
+      if (!(key in state.devices)) return;
+      state.devices[key] = val;
+      if (val) state.deviceCounts[key] = (state.deviceCounts[key] || 0) + 1;
+      update3DDeviceVisuals();
+      updateAllUI();
+    }
+
+    /* =====================================================================
+       5. UI RENDERERS (Sensors, Devices, Crops, Charts, Admin)
+       ===================================================================== */
+    function getSensorList() {
+      const s = state.sensors;
+      const th = state.thresholds;
+      return [
+        { k: 'temp', label: 'อุณหภูมิอากาศ', val: s.temp.toFixed(1), unit: '°C', status: s.temp > th.temp ? 'danger' : 'ok' },
+        { k: 'hum', label: 'ความชื้นอากาศ', val: s.hum.toFixed(1), unit: '%', status: s.hum < th.hum ? 'warn' : 'ok' },
+        { k: 'soil', label: 'ความชื้นในดิน', val: s.soil.toFixed(1), unit: '%', status: s.soil < th.soil ? 'warn' : 'ok' },
+        { k: 'light', label: 'ความเข้มแสง', val: Math.round(s.light).toLocaleString('th-TH'), unit: 'Lux', status: 'ok' },
+        { k: 'ph', label: 'ค่า pH น้ำ', val: s.ph.toFixed(2), unit: 'pH', status: (s.ph < th.phMin || s.ph > th.phMax) ? 'warn' : 'ok' },
+        { k: 'waterLevel', label: 'ระดับน้ำในถัง', val: s.waterLevel.toFixed(0), unit: '%', status: s.waterLevel < th.water ? 'danger' : 'ok' },
+        { k: 'waterTemp', label: 'อุณหภูมิน้ำ', val: s.waterTemp.toFixed(1), unit: '°C', status: 'ok' },
+        { k: 'rain', label: 'ปริมาณน้ำฝน', val: s.rain.toFixed(1), unit: 'mm/h', status: s.rain > 2 ? 'warn' : 'ok' },
+        { k: 'pump', label: 'สถานะปั๊มน้ำ', val: state.devices.pump ? 'ON' : 'OFF', unit: '', status: state.devices.pump ? 'ok' : 'off' },
+        { k: 'solar', label: 'โซลาร์เซลล์', val: s.solarKw.toFixed(2), unit: 'kW', status: s.solarKw > 0.5 ? 'ok' : 'off' }
+      ];
+    }
+
+    function renderSensors() {
+      const list = getSensorList();
+      const pillText = { ok: 'ปกติ', warn: 'เฝ้าระวัง', danger: 'สูง/ต่ำผิดปกติ', off: 'สแตนด์บาย' };
+
+      // Left Panel Mini Grid
+      document.getElementById('left-sensors-grid').innerHTML = list.map(item => `
+        <div class="sensor-card ${item.status === 'warn' ? 'warn' : item.status === 'danger' ? 'danger' : ''}">
+          <div class="sensor-label"><span>${item.label}</span></div>
+          <div class="sensor-val">${item.val}<span class="sensor-unit">${item.unit}</span></div>
+        </div>
+      `).join('');
+
+      // Full Dashboard KPI Grid
+      document.getElementById('dash-sensors-grid').innerHTML = list.map(item => `
+        <div class="kpi-card">
+          <div class="kpi-label">${item.label}</div>
+          <div class="kpi-value">${item.val} <span style="font-size:13px;font-weight:500;color:var(--muted);">${item.unit}</span></div>
+          <div class="kpi-foot">
+            <span class="status-pill pill-${item.status}">${pillText[item.status]}</span>
+            <span>Simulation</span>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderDevices() {
+      const keys = Object.keys(DEVICE_META);
+      const onCount = keys.filter(k => state.devices[k]).length;
+      document.getElementById('active-dev-badge').textContent = `${onCount} เปิดอยู่`;
+      document.getElementById('sb-devices').textContent = `🎛️ อุปกรณ์เปิด: ${onCount}/${keys.length}`;
+      document.getElementById('sb-solar').textContent = `☀️ โซลาร์: ${state.sensors.solarKw.toFixed(1)} kW`;
+
+      // Right Panel
+      document.getElementById('right-devices-list').innerHTML = keys.map(k => {
+        const meta = DEVICE_META[k];
+        const isOn = state.devices[k];
+        return `<div class="device-item ${isOn ? 'on' : ''}">
+          <div class="device-info">
+            <div class="device-name">${meta.name}</div>
+            <div class="device-sub">${meta.zone} • <strong>${isOn ? 'ON' : 'OFF'}</strong></div>
+          </div>
+          <label class="switch" style="margin:0;">
+            <input type="checkbox" ${isOn ? 'checked' : ''} onchange="toggleDevice('${k}')" />
+            <span class="slider"></span>
+          </label>
+        </div>`;
+      }).join('');
+
+      // IoT Control Full Cards
+      document.getElementById('iot-devices-cards').innerHTML = keys.map(k => {
+        const meta = DEVICE_META[k];
+        const isOn = state.devices[k];
+        return `<div class="card" style="margin-bottom:0;border-color:${isOn ? '#86efac' : 'var(--border)'};background:${isOn ? '#f0fdf4' : 'var(--surface)'};">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
+            <div>
+              <div style="font-weight:700;font-size:15px;">${meta.name}</div>
+              <div style="font-size:12px;color:var(--muted);">${meta.zone}</div>
+            </div>
+            <span class="status-pill ${isOn ? 'pill-ok' : 'pill-off'}">${isOn ? 'ON' : 'OFF'}</span>
+          </div>
+          <div style="margin:12px 0;font-size:12px;color:var(--muted);">
+            กำลังไฟ: ${meta.watts} W • Topic: <code>${meta.topic}</code>
+          </div>
+          <button class="btn ${isOn ? 'btn-danger' : 'btn-primary'} btn-sm" style="width:100%;" onclick="toggleDevice('${k}')">
+            ${isOn ? 'ปิดการทำงาน (Turn OFF)' : 'เปิดการทำงาน (Turn ON)'}
+          </button>
+        </div>`;
+      }).join('');
+
+      // Payload Preview
+      const payload = {
+        deviceId: 'ESP32-SMARTFARM-01',
+        mode: 'SIMULATION',
+        timestamp: new Date().toISOString(),
+        sensors: state.sensors,
+        actuators: state.devices,
+        thresholds: state.thresholds
+      };
+      document.getElementById('iot-payload-preview').textContent = JSON.stringify(payload, null, 2);
+
+      // Report Device Table
+      document.getElementById('rep-device-table').innerHTML = keys.map(k => `
+        <tr>
+          <td><strong>${DEVICE_META[k].name}</strong></td>
+          <td>${DEVICE_META[k].zone}</td>
+          <td><span class="status-pill ${state.devices[k] ? 'pill-ok' : 'pill-off'}">${state.devices[k] ? 'ON' : 'OFF'}</span></td>
+          <td class="num">${state.deviceCounts[k] || 0}</td>
+          <td class="num">${DEVICE_META[k].watts}</td>
+        </tr>
+      `).join('');
+    }
+
+    function renderAlerts() {
+      document.getElementById('sb-alerts').innerHTML = `<span class="dot-amber"></span> แจ้งเตือน: ${state.alerts.length}`;
+      const html = state.alerts.length === 0
+        ? '<div class="empty-state" style="padding:12px;">✅ ค่าเซนเซอร์ทั้งหมดอยู่ในเกณฑ์ปกติ</div>'
+        : state.alerts.slice(0, 6).map(a => `
+            <div class="alert-row ${a.level === 'warn' ? 'warn' : ''}">
+              <span>${a.msg}</span>
+              <span style="color:var(--muted);white-space:nowrap;">${a.time}</span>
+            </div>
+          `).join('');
+      document.getElementById('left-alerts-list').innerHTML = html;
+      document.getElementById('dash-alerts-list').innerHTML = html;
+    }
+
+    function renderCrops() {
+      const q = (document.getElementById('crop-search').value || '').toLowerCase();
+      const filtered = state.crops.filter(c =>
+        c.name.toLowerCase().includes(q) || c.plant.toLowerCase().includes(q)
+      );
+
+      const totalYield = state.crops.reduce((s, c) => s + Number(c.yieldKg || 0), 0);
+      const avgGrowth = state.crops.length ? Math.round(state.crops.reduce((s, c) => s + Number(c.growth || 0), 0) / state.crops.length) : 0;
+
+      document.getElementById('crop-kpi-grid').innerHTML = `
+        <div class="kpi-card"><div class="kpi-label">จำนวนแปลงที่กำลังปลูก</div><div class="kpi-value">${state.crops.length} <span style="font-size:13px;color:var(--muted);">แปลง</span></div></div>
+        <div class="kpi-card"><div class="kpi-label">ผลผลิตคาดการณ์รวม</div><div class="kpi-value">${totalYield.toLocaleString('th-TH')} <span style="font-size:13px;color:var(--muted);">กก.</span></div></div>
+        <div class="kpi-card"><div class="kpi-label">การเจริญเติบโตเฉลี่ย</div><div class="kpi-value">${avgGrowth}%</div></div>
+      `;
+
+      const tbody = document.getElementById('crops-table-body');
+      if (filtered.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="8" class="empty-state">ไม่พบข้อมูลแปลงเกษตรที่ค้นหา</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(c => {
+        const z = state.zones.find(x => x.id === c.zoneId);
+        return `<tr>
+          <td><strong>${c.name}</strong><br/><span style="font-size:11px;color:var(--muted);">${z ? z.name : '-'}</span></td>
+          <td>${c.plant}</td>
+          <td>${c.start}</td>
+          <td>${c.harvest}</td>
+          <td class="num">${Number(c.yieldKg).toLocaleString('th-TH')}</td>
+          <td>
+            <div class="progress-bar"><div class="progress-fill" style="width:${c.growth}%"></div></div>
+            <span>${c.growth}%</span>
+          </td>
+          <td style="max-width:190px;overflow:hidden;text-overflow:ellipsis;">${c.log || '-'}</td>
+          <td>
+            <button class="btn btn-sm" onclick="viewCropOn3D('${c.zoneId}')" title="ดูบนแผนที่ 3 มิติ">🗺️ 3D</button>
+            <button class="btn btn-sm" onclick="openEditCrop('${c.id}')">แก้ไข</button>
+            <button class="btn btn-sm btn-danger" onclick="deleteCrop('${c.id}')">ลบ</button>
+          </td>
+        </tr>`;
+      }).join('');
+    }
+
+    function viewCropOn3D(zoneId) {
+      switchView('3d');
+      setTimeout(() => selectZone(zoneId, true), 120);
+    }
+
+    /* =====================================================================
+       6. CHARTS (Chart.js with defensive fallback)
+       ===================================================================== */
+    const charts = {};
+
+    function initCharts() {
+      if (typeof Chart === 'undefined') return;
+      Chart.defaults.font.family = '"Noto Sans Thai", sans-serif';
+      Chart.defaults.font.size = 11;
+
+      const makeLine = (id, datasets, labels) => {
+        const el = document.getElementById(id);
+        if (!el) return null;
+        return new Chart(el, {
+          type: 'line',
+          data: { labels, datasets },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: { mode: 'index', intersect: false },
+            plugins: { legend: { position: 'bottom', labels: { boxWidth: 10 } } },
+            scales: { y: { beginAtZero: false } }
+          }
+        });
+      };
+
+      charts.mini = makeLine('mini-trend-chart', [
+        { label: 'อุณหภูมิ (°C)', data: [...state.history.temp], borderColor: '#ef4444', tension: 0.35, pointRadius: 1.5 },
+        { label: 'ความชื้น (%)', data: [...state.history.hum], borderColor: '#0284c7', tension: 0.35, pointRadius: 1.5 }
+      ], [...state.history.labels]);
+
+      charts.dashTempHum = makeLine('dash-temp-hum-chart', [
+        { label: 'อุณหภูมิ (°C)', data: [...state.history.temp], borderColor: '#ef4444', backgroundColor: 'rgba(239,68,68,0.1)', fill: true, tension: 0.35 },
+        { label: 'ความชื้น (%)', data: [...state.history.hum], borderColor: '#0284c7', backgroundColor: 'rgba(2,132,199,0.1)', fill: true, tension: 0.35 }
+      ], [...state.history.labels]);
+
+      charts.dashSoilWater = makeLine('dash-soil-water-chart', [
+        { label: 'ความชื้นดิน (%)', data: [...state.history.soil], borderColor: '#16a34a', backgroundColor: 'rgba(22,163,74,0.12)', fill: true, tension: 0.35 },
+        { label: 'ระดับน้ำในถัง (%)', data: [...state.history.waterLevel], borderColor: '#0ea5e9', tension: 0.35 }
+      ], [...state.history.labels]);
+
+      // Monthly Sample Reports (clearly labeled sample data in UI)
+      const months = ['ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+      charts.repClimate = makeLine('rep-climate-chart', [
+        { label: 'อุณหภูมิเฉลี่ย (°C)', data: [31.5, 30.8, 29.9, 29.2, 28.4, 27.6], borderColor: '#ef4444', tension: 0.3 },
+        { label: 'ความชื้นเฉลี่ย (%)', data: [68, 72, 76, 74, 66, 62], borderColor: '#0284c7', tension: 0.3 }
+      ], months);
+
+      const waterEl = document.getElementById('rep-water-chart');
+      if (waterEl) {
+        charts.repWater = new Chart(waterEl, {
+          type: 'bar',
+          data: {
+            labels: months,
+            datasets: [{ label: 'ปริมาณใช้น้ำ (ลบ.ม.)', data: [142, 128, 110, 118, 134, 145], backgroundColor: '#0284c7', borderRadius: 6 }]
+          },
+          options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
+        });
+      }
+
+      const yieldEl = document.getElementById('rep-yield-chart');
+      if (yieldEl) {
+        charts.repYield = new Chart(yieldEl, {
+          type: 'bar',
+          data: {
+            labels: months,
+            datasets: [{ label: 'ผลผลิตรวม (กก.)', data: [420, 485, 530, 610, 740, 890], backgroundColor: '#16a34a', borderRadius: 6 }]
+          },
+          options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
+        });
+      }
+
+      const finEl = document.getElementById('rep-finance-chart');
+      if (finEl) {
+        charts.repFinance = new Chart(finEl, {
+          type: 'bar',
+          data: {
+            labels: months,
+            datasets: [
+              { label: 'รายรับ (บาท)', data: [58000, 64500, 71000, 82000, 94500, 112000], backgroundColor: '#15803d', borderRadius: 6 },
+              { label: 'ต้นทุน (บาท)', data: [31000, 32500, 34000, 36500, 39000, 42000], backgroundColor: '#f59e0b', borderRadius: 6 }
+            ]
+          },
+          options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
+        });
+      }
+
+      // Report KPI Summary
+      document.getElementById('report-kpi-grid').innerHTML = `
+        <div class="kpi-card"><div class="kpi-label">ผลผลิตรวม 6 เดือน (ตัวอย่าง)</div><div class="kpi-value">3,675 <span style="font-size:13px;color:var(--muted);">กก.</span></div></div>
+        <div class="kpi-card"><div class="kpi-label">การใช้น้ำสะสม (ตัวอย่าง)</div><div class="kpi-value">777 <span style="font-size:13px;color:var(--muted);">ลบ.ม.</span></div></div>
+        <div class="kpi-card"><div class="kpi-label">รายรับรวม (ตัวอย่าง)</div><div class="kpi-value">฿482,000</div></div>
+        <div class="kpi-card"><div class="kpi-label">กำไรสุทธิโดยประมาณ (ตัวอย่าง)</div><div class="kpi-value" style="color:var(--brand);">฿267,000</div></div>
+      `;
+    }
+
+    function updateLiveCharts() {
+      const update = (chart, d0, d1) => {
+        if (!chart) return;
+        chart.data.labels = [...state.history.labels];
+        chart.data.datasets[0].data = [...d0];
+        if (d1 && chart.data.datasets[1]) chart.data.datasets[1].data = [...d1];
+        chart.update('none');
+      };
+      update(charts.mini, state.history.temp, state.history.hum);
+      update(charts.dashTempHum, state.history.temp, state.history.hum);
+      update(charts.dashSoilWater, state.history.soil, state.history.waterLevel);
+    }
+
+    /* =====================================================================
+       7. ADMIN RENDERERS & 3D EDITOR
+       ===================================================================== */
+    function renderAdminData() {
+      // 3D Object Selector
+      const sel = document.getElementById('admin-3d-select');
+      const curVal = sel.value;
+      sel.innerHTML = state.zones.map(z => `<option value="${z.id}">${z.name} (${z.id})</option>`).join('');
+      if (curVal && state.zones.some(z => z.id === curVal)) sel.value = curVal;
+      syncAdmin3DSliders();
+
+      // Zones Table
+      document.getElementById('admin-zones-tbody').innerHTML = state.zones.map(z => `
+        <tr>
+          <td><code>${z.id}</code></td>
+          <td><input type="text" id="az-name-${z.id}" value="${z.name}" style="min-width:170px;" /></td>
+          <td><input type="text" id="az-type-${z.id}" value="${z.type}" style="min-width:130px;" /></td>
+          <td>${z.layer}</td>
+          <td><input type="text" id="az-desc-${z.id}" value="${z.desc}" style="min-width:220px;" /></td>
+          <td><button class="btn btn-sm btn-primary" onclick="saveAdminZone('${z.id}')">บันทึก</button></td>
+        </tr>
+      `).join('');
+
+      // Users Table
+      document.getElementById('admin-users-tbody').innerHTML = state.users.map(u => `
+        <tr>
+          <td><strong>${u.name}</strong></td>
+          <td>${u.role}</td>
+          <td><span class="status-pill pill-ok">${u.status}</span></td>
+          <td><button class="btn btn-sm btn-danger" onclick="deleteUser('${u.id}')">ลบ</button></td>
+        </tr>
+      `).join('');
+    }
+
+    function syncAdmin3DSliders() {
+      const zid = document.getElementById('admin-3d-select').value;
+      const z = state.zones.find(item => item.id === zid);
+      if (!z) return;
+      document.getElementById('admin-pos-x').value = z.x;
+      document.getElementById('val-pos-x').textContent = z.x;
+      document.getElementById('admin-pos-z').value = z.z;
+      document.getElementById('val-pos-z').textContent = z.z;
+      document.getElementById('admin-scale').value = z.scale || 1;
+      document.getElementById('val-scale').textContent = (z.scale || 1).toFixed(1);
+      document.getElementById('admin-rot').value = z.rot || 0;
+      document.getElementById('val-rot').textContent = z.rot || 0;
+    }
+
+    function applyAdmin3DTransform() {
+      const zid = document.getElementById('admin-3d-select').value;
+      const z = state.zones.find(item => item.id === zid);
+      if (!z) return;
+      z.x = parseFloat(document.getElementById('admin-pos-x').value);
+      z.z = parseFloat(document.getElementById('admin-pos-z').value);
+      z.scale = parseFloat(document.getElementById('admin-scale').value);
+      z.rot = parseFloat(document.getElementById('admin-rot').value);
+      document.getElementById('val-pos-x').textContent = z.x;
+      document.getElementById('val-pos-z').textContent = z.z;
+      document.getElementById('val-scale').textContent = z.scale.toFixed(1);
+      document.getElementById('val-rot').textContent = z.rot;
+
+      const obj = zoneObjects[zid];
+      if (obj) {
+        obj.position.set(z.x, 0, z.z);
+        obj.scale.setScalar(z.scale);
+        obj.rotation.y = (z.rot * Math.PI) / 180;
+      }
+      saveState();
+    }
+
+    window.saveAdminZone = function(zid) {
+      const z = state.zones.find(item => item.id === zid);
+      if (!z) return;
+      z.name = document.getElementById('az-name-' + zid).value.trim() || z.name;
+      z.type = document.getElementById('az-type-' + zid).value.trim() || z.type;
+      z.desc = document.getElementById('az-desc-' + zid).value.trim() || z.desc;
+      const lbl = document.getElementById('lbl-' + zid);
+      if (lbl) lbl.textContent = z.name;
+      saveState();
+      renderAdminData();
+    };
+
+    window.deleteUser = function(uid) {
+      state.users = state.users.filter(u => u.id !== uid);
+      saveState();
+      renderAdminData();
+    };
+
+    /* =====================================================================
+       8. VIEW SWITCHING, MODALS, SEARCH, LAYERS & EXPORT
+       ===================================================================== */
+    function switchView(viewName) {
+      document.querySelectorAll('.view-section').forEach(s => s.classList.remove('active'));
+      const target = document.getElementById('view-' + viewName);
+      if (target) target.classList.add('active');
+      document.querySelectorAll('.nav-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.view === viewName);
+      });
+      if (viewName === '3d') {
+        setTimeout(onResize3D, 50);
+      }
+    }
+
+    function openModal(id) { document.getElementById(id).classList.add('open'); }
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+    function openEditCrop(cid) {
+      const sel = document.getElementById('crop-zone-id');
+      sel.innerHTML = state.zones.map(z => `<option value="${z.id}">${z.name}</option>`).join('');
+      if (cid) {
+        const c = state.crops.find(x => x.id === cid);
+        if (!c) return;
+        document.getElementById('crop-modal-title').textContent = 'แก้ไขข้อมูลแปลงเกษตร';
+        document.getElementById('crop-edit-id').value = c.id;
+        document.getElementById('crop-name').value = c.name;
+        document.getElementById('crop-zone-id').value = c.zoneId;
+        document.getElementById('crop-plant').value = c.plant;
+        document.getElementById('crop-start').value = c.start;
+        document.getElementById('crop-harvest').value = c.harvest;
+        document.getElementById('crop-yield').value = c.yieldKg;
+        document.getElementById('crop-growth').value = c.growth;
+        document.getElementById('crop-log').value = c.log || '';
+      } else {
+        document.getElementById('crop-modal-title').textContent = 'เพิ่มแปลงเกษตรใหม่';
+        document.getElementById('crop-edit-id').value = '';
+        document.getElementById('crop-name').value = '';
+        document.getElementById('crop-zone-id').value = 'z2';
+        document.getElementById('crop-plant').value = '';
+        document.getElementById('crop-start').value = new Date().toISOString().slice(0, 10);
+        document.getElementById('crop-harvest').value = new Date(Date.now() + 45 * 86400000).toISOString().slice(0, 10);
+        document.getElementById('crop-yield').value = 100;
+        document.getElementById('crop-growth').value = 10;
+        document.getElementById('crop-log').value = 'เริ่มเพาะปลูกและทดสอบระบบน้ำ';
+      }
+      openModal('crop-modal');
+    }
+
+    window.deleteCrop = function(cid) {
+      state.crops = state.crops.filter(c => c.id !== cid);
+      saveState();
+      renderCrops();
+      if (state.selectedZoneId) renderZonePopup();
+    };
+
+    function applyLayerVisibility() {
+      const checks = {};
+      document.querySelectorAll('#layer-dropdown input[type="checkbox"]').forEach(cb => {
+        checks[cb.dataset.layer] = cb.checked;
+      });
+      state.zones.forEach(z => {
+        const obj = zoneObjects[z.id];
+        if (obj) obj.visible = checks[z.layer] !== false;
+        const lbl = document.getElementById('lbl-' + z.id);
+        if (lbl && !obj.visible) lbl.style.display = 'none';
+      });
+    }
+
+    function exportCSV() {
+      const rows = [
+        ['แปลงเกษตร', 'โซน', 'ชนิดพืช', 'เริ่มปลูก', 'เก็บเกี่ยว', 'ผลผลิต(กก.)', 'การเจริญเติบโต(%)', 'ประวัติล่าสุด'],
+        ...state.crops.map(c => {
+          const z = state.zones.find(x => x.id === c.zoneId);
+          return [c.name, z ? z.name : '-', c.plant, c.start, c.harvest, c.yieldKg, c.growth, c.log || '-'];
+        })
+      ];
+      const csv = '\uFEFF' + rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'smart-farm-report.csv';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function updateAllUI() {
+      renderSensors();
+      renderDevices();
+      renderAlerts();
+      updateLiveCharts();
+      if (state.selectedZoneId) renderZonePopup();
+      document.getElementById('lbl-th-soil').textContent = state.thresholds.soil;
+      document.getElementById('lbl-th-temp').textContent = state.thresholds.temp;
+      document.getElementById('lbl-th-hum').textContent = state.thresholds.hum;
+    }
+
+    /* =====================================================================
+       9. EVENT WIRING & BOOTSTRAP
+       ===================================================================== */
+    function bindEvents() {
+      // Main Navigation
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.addEventListener('click', () => switchView(btn.dataset.view));
+      });
+
+      // Guide Modal
+      document.getElementById('btn-guide').addEventListener('click', () => openModal('guide-modal'));
+
+      // Side Panel Toggles
+      document.getElementById('btn-toggle-left').addEventListener('click', () => {
+        document.getElementById('panel-left').classList.toggle('collapsed');
+        setTimeout(onResize3D, 60);
+      });
+      document.getElementById('btn-toggle-right').addEventListener('click', () => {
+        document.getElementById('panel-right').classList.toggle('collapsed');
+        setTimeout(onResize3D, 60);
+      });
+
+      // Collapse side panels automatically on narrow mobile screens
+      if (window.innerWidth < 820) {
+        document.getElementById('panel-left').classList.add('collapsed');
+        document.getElementById('panel-right').classList.add('collapsed');
+      }
+
+      // 3D Toolbar
+      document.getElementById('btn-reset-cam').addEventListener('click', resetCamera);
+      document.getElementById('btn-day-night').addEventListener('click', () => setDayNight(!state.isNight));
+      document.getElementById('btn-toggle-labels').addEventListener('click', () => {
+        state.showLabels = !state.showLabels;
+        document.getElementById('btn-toggle-labels').textContent = state.showLabels ? '🏷️ ซ่อนป้ายชื่อ' : '🏷️ แสดงป้ายชื่อ';
+        document.querySelectorAll('.zone-label').forEach(el => el.classList.toggle('hidden', !state.showLabels));
+      });
+      document.getElementById('popup-close').addEventListener('click', () => {
+        document.getElementById('zone-popup').classList.remove('open');
+      });
+
+      // Layer Dropdown
+      const layerDrop = document.getElementById('layer-dropdown');
+      document.getElementById('btn-layer-menu').addEventListener('click', (e) => {
+        e.stopPropagation();
+        layerDrop.classList.toggle('open');
+      });
+      document.addEventListener('click', (e) => {
+        if (!layerDrop.contains(e.target) && e.target.id !== 'btn-layer-menu') layerDrop.classList.remove('open');
+      });
+      layerDrop.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+        cb.addEventListener('change', applyLayerVisibility);
+      });
+
+      // Zone Search
+      const searchIn = document.getElementById('zone-search');
+      const searchRes = document.getElementById('zone-search-results');
+      const renderSearch = () => {
+        const q = searchIn.value.trim().toLowerCase();
+        const matches = state.zones.filter(z => z.name.toLowerCase().includes(q) || z.type.toLowerCase().includes(q));
+        if (matches.length === 0) {
+          searchRes.innerHTML = '<div class="search-item" style="color:var(--muted);">ไม่พบโซนที่ค้นหา</div>';
+        } else {
+          searchRes.innerHTML = matches.map(z => `<div class="search-item" data-zid="${z.id}"><strong>${z.name}</strong><br/><span style="color:var(--muted);font-size:11px;">${z.type}</span></div>`).join('');
+          searchRes.querySelectorAll('.search-item[data-zid]').forEach(item => {
+            item.addEventListener('click', () => {
+              selectZone(item.dataset.zid, true);
+              searchRes.classList.remove('open');
+              searchIn.value = '';
+            });
+          });
+        }
+        searchRes.classList.add('open');
+      };
+      searchIn.addEventListener('focus', renderSearch);
+      searchIn.addEventListener('input', renderSearch);
+      document.addEventListener('click', (e) => {
+        if (!searchIn.contains(e.target) && !searchRes.contains(e.target)) searchRes.classList.remove('open');
+      });
+
+      // Simulation Toggle & Dashboard Buttons
+      document.getElementById('toggle-sim-btn').addEventListener('click', () => {
+        state.simRunning = !state.simRunning;
+        document.getElementById('toggle-sim-btn').textContent = state.simRunning ? '⏸ หยุด' : '▶ เริ่ม';
+      });
+      document.getElementById('btn-dash-randomize').addEventListener('click', () => {
+        state.sensors.temp = +(26 + Math.random() * 12).toFixed(1);
+        state.sensors.soil = +(28 + Math.random() * 50).toFixed(1);
+        state.sensors.hum = +(45 + Math.random() * 40).toFixed(1);
+        stepSimulation();
+      });
+      document.getElementById('btn-clear-alerts').addEventListener('click', () => {
+        state.alerts = [];
+        renderAlerts();
+      });
+
+      // Auto Mode & Quick Schedule
+      document.getElementById('auto-mode-toggle').addEventListener('change', (e) => {
+        state.autoMode = e.target.checked;
+      });
+      document.getElementById('quick-sched-time').addEventListener('change', (e) => {
+        state.schedule.time = e.target.value;
+        document.getElementById('iot-sched-time').value = e.target.value;
+        saveState();
+      });
+      document.getElementById('quick-sched-dur').addEventListener('change', (e) => {
+        state.schedule.duration = Number(e.target.value);
+        document.getElementById('iot-sched-dur').value = e.target.value;
+        saveState();
+      });
+
+      // IoT View Controls
+      document.getElementById('btn-all-off').addEventListener('click', () => {
+        Object.keys(state.devices).forEach(k => state.devices[k] = false);
+        update3DDeviceVisuals();
+        updateAllUI();
+      });
+      document.getElementById('btn-demo-scenario').addEventListener('click', () => {
+        state.devices.pump = true;
+        state.devices.irrigation = true;
+        state.devices.mist = true;
+        state.devices.fan = true;
+        update3DDeviceVisuals();
+        updateAllUI();
+        switchView('3d');
+      });
+      document.getElementById('btn-save-thresholds').addEventListener('click', () => {
+        state.thresholds.soil = Number(document.getElementById('th-soil').value);
+        state.thresholds.temp = Number(document.getElementById('th-temp').value);
+        state.thresholds.hum = Number(document.getElementById('th-hum').value);
+        state.thresholds.water = Number(document.getElementById('th-water').value);
+        state.thresholds.phMin = Number(document.getElementById('th-ph-min').value);
+        state.thresholds.phMax = Number(document.getElementById('th-ph-max').value);
+        saveState();
+        updateAllUI();
+      });
+      document.getElementById('btn-save-schedule').addEventListener('click', () => {
+        state.schedule.time = document.getElementById('iot-sched-time').value;
+        state.schedule.duration = Number(document.getElementById('iot-sched-dur').value);
+        state.schedule.freq = document.getElementById('iot-sched-freq').value;
+        document.getElementById('quick-sched-time').value = state.schedule.time;
+        document.getElementById('quick-sched-dur').value = state.schedule.duration;
+        document.getElementById('schedule-status-text').textContent = `บันทึกแล้ว: รดน้ำเวลา ${state.schedule.time} น. นาน ${state.schedule.duration} นาที (${state.schedule.freq})`;
+        saveState();
+      });
+
+      // Crops CRUD
+      document.getElementById('btn-add-crop').addEventListener('click', () => openEditCrop(null));
+      document.getElementById('crop-search').addEventListener('input', renderCrops);
+      document.getElementById('btn-save-crop').addEventListener('click', () => {
+        const id = document.getElementById('crop-edit-id').value;
+        const payload = {
+          id: id || 'c' + Date.now(),
+          name: document.getElementById('crop-name').value.trim() || 'แปลงเกษตรใหม่',
+          zoneId: document.getElementById('crop-zone-id').value,
+          plant: document.getElementById('crop-plant').value.trim() || 'ผักสวนครัว',
+          start: document.getElementById('crop-start').value,
+          harvest: document.getElementById('crop-harvest').value,
+          yieldKg: Number(document.getElementById('crop-yield').value) || 0,
+          growth: clamp(Number(document.getElementById('crop-growth').value) || 0, 0, 100),
+          log: document.getElementById('crop-log').value.trim()
+        };
+        if (id) {
+          const idx = state.crops.findIndex(c => c.id === id);
+          if (idx >= 0) state.crops[idx] = payload;
+        } else {
+          state.crops.unshift(payload);
+        }
+        saveState();
+        renderCrops();
+        closeModal('crop-modal');
+      });
+
+      // Reports Export
+      document.getElementById('btn-export-csv').addEventListener('click', exportCSV);
+      document.getElementById('btn-export-pdf').addEventListener('click', () => window.print());
+
+      // Admin Login & Tabs
+      document.getElementById('btn-admin-login').addEventListener('click', () => {
+        const u = document.getElementById('admin-user').value.trim();
+        const p = document.getElementById('admin-pass').value;
+        if (u === 'admin' && p === 'smartfarm2025') {
+          state.adminLoggedIn = true;
+          document.getElementById('admin-login-err').textContent = '';
+          document.getElementById('admin-login-box').style.display = 'none';
+          document.getElementById('admin-panel').style.display = 'block';
+          renderAdminData();
+        } else {
+          document.getElementById('admin-login-err').textContent = 'ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง (ทดสอบ: admin / smartfarm2025)';
+        }
+      });
+      document.getElementById('btn-admin-logout').addEventListener('click', () => {
+        state.adminLoggedIn = false;
+        document.getElementById('admin-login-box').style.display = 'block';
+        document.getElementById('admin-panel').style.display = 'none';
+      });
+      document.querySelectorAll('#admin-subtabs .sub-tab').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('#admin-subtabs .sub-tab').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          document.querySelectorAll('.admin-tab-pane').forEach(p => p.style.display = 'none');
+          document.getElementById('atab-' + btn.dataset.atab).style.display = 'block';
+        });
+      });
+
+      // Admin 3D Editor
+      document.getElementById('admin-3d-select').addEventListener('change', syncAdmin3DSliders);
+      ['admin-pos-x', 'admin-pos-z', 'admin-scale', 'admin-rot'].forEach(id => {
+        document.getElementById(id).addEventListener('input', applyAdmin3DTransform);
+      });
+      document.getElementById('btn-preview-3d-obj').addEventListener('click', () => {
+        const zid = document.getElementById('admin-3d-select').value;
+        switchView('3d');
+        setTimeout(() => selectZone(zid, true), 120);
+      });
+      document.getElementById('btn-delete-3d-obj').addEventListener('click', () => {
+        const zid = document.getElementById('admin-3d-select').value;
+        if (state.zones.length <= 1) return;
+        state.zones = state.zones.filter(z => z.id !== zid);
+        if (state.selectedZoneId === zid) {
+          state.selectedZoneId = null;
+          document.getElementById('zone-popup').classList.remove('open');
+        }
+        saveState();
+        rebuildAllZones3D();
+        renderAdminData();
+      });
+      document.getElementById('btn-add-3d-obj').addEventListener('click', () => {
+        const name = document.getElementById('new-obj-name').value.trim() || 'องค์ประกอบฟาร์มใหม่';
+        const kind = document.getElementById('new-obj-kind').value;
+        const x = clamp(Number(document.getElementById('new-obj-x').value) || 0, -25, 25);
+        const z = clamp(Number(document.getElementById('new-obj-z').value) || 18, -20, 20);
+        const layerMap = { greenhouse: 'crops', plot: 'crops', solar: 'utilities', tank: 'utilities', cabin: 'iot' };
+        const newZone = {
+          id: 'z' + Date.now().toString().slice(-4),
+          name,
+          type: 'องค์ประกอบเพิ่มเติม (Admin)',
+          layer: layerMap[kind] || 'buildings',
+          kind,
+          x, z, scale: 1, rot: 0,
+          desc: 'องค์ประกอบ 3 มิติที่เพิ่มผ่านระบบผู้ดูแลระบบ',
+          devices: ['lighting'],
+          metrics: ['temp', 'hum']
+        };
+        state.zones.push(newZone);
+        saveState();
+        rebuildAllZones3D();
+        renderAdminData();
+        document.getElementById('new-obj-name').value = '';
+        switchView('3d');
+        setTimeout(() => selectZone(newZone.id, true), 150);
+      });
+
+      // Admin Sensor & User Settings
+      document.getElementById('btn-save-admin-sim').addEventListener('click', () => {
+        state.simIntervalMs = Number(document.getElementById('admin-sim-interval').value);
+        state.alertEnabled = document.getElementById('admin-alert-enabled').value === 'true';
+        startSimulationLoop();
+      });
+      document.getElementById('btn-add-user').addEventListener('click', () => {
+        const name = document.getElementById('new-user-name').value.trim();
+        if (!name) return;
+        state.users.push({
+          id: 'u' + Date.now(),
+          name,
+          role: document.getElementById('new-user-role').value,
+          status: 'ใช้งานอยู่'
+        });
+        document.getElementById('new-user-name').value = '';
+        saveState();
+        renderAdminData();
+      });
+      document.getElementById('btn-reset-storage').addEventListener('click', () => {
+        try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+        state.zones = JSON.parse(JSON.stringify(DEFAULT_ZONES));
+        state.crops = JSON.parse(JSON.stringify(DEFAULT_CROPS));
+        state.users = JSON.parse(JSON.stringify(DEFAULT_USERS));
+        rebuildAllZones3D();
+        renderCrops();
+        renderAdminData();
+        updateAllUI();
+      });
+
+      // Live Statusbar Clock
+      setInterval(() => {
+        document.getElementById('sb-clock').textContent = new Date().toLocaleTimeString('th-TH');
+      }, 1000);
+    }
+
+    // Boot
+    document.addEventListener('DOMContentLoaded', () => {
+      bindEvents();
+      init3D();
+      initCharts();
+      renderCrops();
+      updateAllUI();
+      startSimulationLoop();
+    });
+  </script>
+</body>
+</html>
